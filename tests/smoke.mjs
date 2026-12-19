@@ -1,0 +1,319 @@
+import assert from 'node:assert/strict';
+import { GameConfig } from '../src/config/GameConfig.js';
+import { Camera } from '../src/core/Camera.js';
+import { CommandBuffer } from '../src/graphics/vulkan/CommandBuffer.js';
+import { IsoDepthEngine } from '../src/core/IsoDepthEngine.js';
+import { EventSystem } from '../src/core/EventSystem.js';
+import { CHARACTER_CATALOG } from '../src/data/CharacterCatalog.js';
+import { SaveSystem } from '../src/data/SaveSystem.js';
+import { Player25D } from '../src/entities/Player25D.js';
+import { HUD } from '../src/ui/HUD.js';
+import { StartScreen } from '../src/ui/StartScreen.js';
+import { Enemy25D } from '../src/entities/Enemy25D.js';
+import { CombatSystem } from '../src/systems/CombatSystem.js';
+import { QuestSystem } from '../src/systems/QuestSystem.js';
+import { CraftingSystem } from '../src/systems/CraftingSystem.js';
+import { FishingSystem } from '../src/systems/FishingSystem.js';
+import { DungeonSystem } from '../src/systems/DungeonSystem.js';
+import { ArenaPvpSystem } from '../src/systems/ArenaPvpSystem.js';
+import { NetworkSyncStub } from '../src/systems/NetworkSyncStub.js';
+import { GameScene } from '../src/scenes/GameScene.js';
+import { createFrame, clearFrame, createFx, composite } from '../vendor/pixelfx/src/core/index.js';
+import * as sparkArc from '../vendor/pixelfx/src/fx/lightning/spark-arc.js';
+
+const storage = new Map();
+globalThis.localStorage = {
+  getItem: (key) => storage.get(key) ?? null,
+  setItem: (key, value) => storage.set(key, value)
+};
+
+const save = new SaveSystem();
+assert.equal(save.state.level, 1);
+save.state.inventory.wood = 7;
+save.save();
+assert.equal(new SaveSystem().state.inventory.wood, 7);
+
+assert.deepEqual(
+  CHARACTER_CATALOG.map(({ classId }) => classId),
+  ['knight', 'ranged', 'tank', 'assassin'],
+  'the roster contains each supported class once'
+);
+assert.equal(new Set(CHARACTER_CATALOG.map(({ baseStats }) => JSON.stringify(baseStats))).size, 4);
+assert.equal(new Set(CHARACTER_CATALOG.map(({ progression }) => JSON.stringify(progression))).size, 4);
+assert.equal(new Set(CHARACTER_CATALOG.map(({ equipment }) => JSON.stringify(equipment))).size, 4);
+assert.deepEqual(
+  CHARACTER_CATALOG.map(({ classId, spriteId }) => [classId, spriteId]),
+  [
+    ['knight', 'player.traveler'],
+    ['ranged', 'player.wayfarer_female'],
+    ['tank', 'player.traveler'],
+    ['assassin', 'player.traveler']
+  ],
+  'classes reuse the supplied traveler and wayfarer sprites'
+);
+for (const character of CHARACTER_CATALOG) {
+  assert.equal(
+    SaveSystem.validateSave({
+      ...save.state,
+      characterId: character.id,
+      classId: character.classId,
+      equipment: character.equipment
+    }).valid,
+    true,
+    `${character.classId} has a valid class save profile`
+  );
+  assert.equal(
+    new Player25D({ characterId: character.id }).speed,
+    character.baseStats.speed,
+    `${character.classId} gets its own movement speed`
+  );
+}
+const menuRoot = {
+  addEventListener() {},
+  closest: () => null,
+  contains: () => false,
+  innerHTML: ''
+};
+const startScreen = new StartScreen({ root: menuRoot });
+startScreen.screen = 'characters';
+startScreen.render();
+for (const character of CHARACTER_CATALOG) {
+  assert.ok(menuRoot.innerHTML.includes(`data-class="${character.classId}"`));
+  assert.ok(menuRoot.innerHTML.includes(character.role));
+  assert.ok(menuRoot.innerHTML.includes(character.equipment.weapon));
+  assert.ok(menuRoot.innerHTML.includes(character.equipment.armor));
+}
+for (const character of CHARACTER_CATALOG) {
+  const hudText = [];
+  const context = {
+    fillRect() {},
+    strokeRect() {},
+    fillText: (text) => hudText.push(text)
+  };
+  new HUD().enqueueRender(
+    { drawUI: (render) => render(context), drawCallCount: 0 },
+    {
+      saveState: {
+        ...save.state,
+        characterId: character.id,
+        classId: character.classId,
+        equipment: character.equipment
+      },
+      dayNight: { getFormattedTime: () => '12:00' },
+      vulkanContext: { backendName: 'test' },
+      activeQuestDone: false,
+      inventoryOpen: true
+    }
+  );
+  assert.ok(hudText.includes(`${character.className} · ${character.role}`));
+  assert.ok(hudText.includes(`Vũ khí ${character.equipment.weapon} T${save.state.weaponTier}`));
+  assert.ok(hudText.includes(`Giáp ${character.equipment.armor} T${save.state.armorTier}`));
+}
+
+const events = new EventSystem();
+const sounds = [];
+const audio = { playTone: (...args) => sounds.push(args) };
+const player = new Player25D(save.state);
+const camera = new Camera({ worldWidth: 1920 });
+const fxCalls = [];
+const combat = new CombatSystem(events, audio);
+combat.pixelFX = { spawn: (...args) => fxCalls.push(args) };
+const enemy = new Enemy25D({ id: 'test-enemy', name: 'Test Slime', x: player.x + 18, y: player.y, maxHp: 80, xp: 10, gold: 5 });
+
+combat.performBasicAttack(player, [enemy], camera);
+assert.ok(enemy.hp < enemy.maxHp, 'basic attack damages a nearby enemy');
+assert.equal(player.comboStep, 1);
+player.attackTimer = 0;
+combat.performBasicAttack(player, [enemy], camera);
+player.attackTimer = 0;
+combat.performBasicAttack(player, [enemy], camera);
+assert.equal(player.comboStep, 3, 'basic attack advances a three-hit combo');
+player.attackTimer = 0;
+player.saveState.stamina = 100;
+combat.performElementalSkill(player, [enemy], camera);
+assert.equal(player.saveState.stamina, 75, 'elemental skill spends stamina');
+assert.ok(fxCalls.length > 0, 'combat dispatches PixelFX effects');
+const rangedPlayer = new Player25D({
+  ...save.state, characterId: 'wayfarer_female', classId: 'ranged', atk: 20, stamina: 100
+});
+const rangedTarget = new Enemy25D({
+  id: 'ranged-target', name: 'Ranged target', x: rangedPlayer.x + 45, y: rangedPlayer.y, maxHp: 100
+});
+combat.performBasicAttack(rangedPlayer, [rangedTarget], camera);
+assert.ok(rangedTarget.hp < rangedTarget.maxHp, 'ranged class has an extended basic attack reach');
+const knightPlayer = new Player25D({
+  ...save.state, characterId: 'traveler', classId: 'knight', atk: 20, stamina: 100
+});
+const knightTarget = new Enemy25D({
+  id: 'knight-target', name: 'Knight target', x: knightPlayer.x + 45, y: knightPlayer.y, maxHp: 100
+});
+combat.performBasicAttack(knightPlayer, [knightTarget], camera);
+assert.equal(knightTarget.hp, knightTarget.maxHp, 'melee class keeps its closer attack range');
+assert.equal(combat.resolveIncomingDamage({
+  saveState: { classId: 'tank', def: 10 }
+}, 40), 23, 'tank class reduces damage after defense');
+const dodger = new Player25D({
+  ...save.state, characterId: 'shade', classId: 'assassin', stamina: 100
+});
+const dodgeStartX = dodger.x;
+assert.equal(combat.performDodge(dodger, { getMovementVector: () => ({ x: 1, y: 0 }) }), true);
+dodger.update(0.05, { getMovementVector: () => ({ x: 0, y: 0 }), isDownAny: () => false }, 1920);
+assert.ok(dodger.isDodging && dodger.x > dodgeStartX, 'dodge grants an evasive dash in the selected direction');
+assert.ok(dodger.saveState.stamina < 100, 'dodge consumes class-adjusted stamina');
+assert.equal(dodger.dodge(), false, 'dodge cooldown prevents repeated dashes');
+let dodgePressed = true;
+const sceneInput = {
+  isPressed: () => false,
+  isDownAny: () => false,
+  wasPressedAny: (...codes) => {
+    const pressed = dodgePressed && codes.includes('KeyL');
+    if (pressed) dodgePressed = false;
+    return pressed;
+  },
+  getMovementVector: () => ({ x: 0, y: 0 }),
+  touchEnabled: false
+};
+const sceneState = {
+  ...save.state,
+  hp: 100,
+  maxHp: 100,
+  stamina: 100,
+  maxStamina: 100,
+  def: 0,
+  inventory: { ...save.state.inventory },
+  quests: { ...save.state.quests }
+};
+const scene = new GameScene({
+  events,
+  audio,
+  input: sceneInput,
+  saveSystem: { state: sceneState },
+  pixelFX: { spawn: () => {}, stopByTag: () => {} },
+  dayNight: { update: () => {}, getSkyState: () => ({ phase: 'DAY', ambientDarkness: 0.1 }) }
+});
+scene.enemies = [{ update: () => ({ type: 'enemy_attack', damage: 30 }) }];
+scene.player.saveState.def = 0;
+scene.update(0.05);
+assert.equal(scene.player.saveState.hp, 100, 'active dodge avoids an incoming scene combat hit');
+assert.equal(scene.player.isDodging, true);
+dodgePressed = false;
+scene.player.dodgeTimer = 0;
+scene.update(0.05);
+assert.equal(scene.player.saveState.hp, 70, 'enemy damage resolves after the dodge window');
+const createSkillTrial = (characterId) => {
+  const skillPlayer = new Player25D({ ...save.state, characterId, atk: 20, stamina: 100 });
+  const target = new Enemy25D({
+    id: `skill-${characterId}`, name: 'Skill target',
+    x: skillPlayer.x + 10, y: skillPlayer.y, maxHp: 1000, element: 'WATER'
+  });
+  combat.performElementalSkill(skillPlayer, [target], camera);
+  return target.maxHp - target.hp;
+};
+assert.ok(
+  createSkillTrial('wayfarer_female') > createSkillTrial('traveler'),
+  'Mira has a stronger named elemental skill than Kael'
+);
+
+save.state.quests = { activeId: 'q_gather_1', progress: 0, completed: [] };
+const quests = new QuestSystem(events);
+quests.init(save.state);
+events.emit('resource:gathered', { resourceId: 'wood' });
+events.emit('enemy:killed', { tier: 'normal' });
+assert.equal(save.state.quests.activeId, 'q_forge_1');
+const crafting = new CraftingSystem(events, audio);
+assert.equal(crafting.craftWeaponUpgrade(player), true);
+assert.equal(save.state.quests.activeId, 'q_fish_1');
+
+let fishCaught = 0;
+events.on('fish:caught', () => { fishCaught++; });
+const fishing = new FishingSystem(events, audio);
+player.x = 610;
+assert.equal(fishing.toggle(player), true);
+fishing.bobberPos = (fishing.targetZoneStart + fishing.targetZoneWidth / 2);
+assert.equal(fishing.toggle(player), true);
+assert.equal(fishCaught, 1);
+assert.equal(save.state.quests.activeId, 'q_arena_1');
+
+const arena = new ArenaPvpSystem(events);
+arena.init(save.state);
+const duelEnemies = [];
+arena.spawnPvpDuelBot(player, duelEnemies);
+assert.equal(duelEnemies[0].tier, 'pvp_bot');
+duelEnemies[0].takeDamage(duelEnemies[0].hp);
+events.emit('enemy:killed', duelEnemies[0]);
+assert.equal(save.state.pvpRating, 1025);
+assert.equal(save.state.quests.activeId, null);
+
+const dungeon = new DungeonSystem(events);
+const gate = { type: 'dungeon', x: 1180 };
+const dungeonEnemies = [];
+assert.equal(dungeon.enterGate(player, gate, dungeonEnemies), true);
+assert.equal(dungeonEnemies[0].dungeonFloor, 1);
+dungeonEnemies[0].takeDamage(dungeonEnemies[0].hp);
+events.emit('enemy:killed', dungeonEnemies[0]);
+assert.equal(dungeon.floor, 1);
+const bossGate = { type: 'boss_server', x: 1720 };
+assert.equal(dungeon.enterGate(player, bossGate, dungeonEnemies), true);
+assert.equal(dungeonEnemies.at(-1).tier, 'server_boss');
+
+const input = {
+  isDownAny: (...codes) => codes.includes('KeyD'),
+  isDown: () => false
+};
+player.x = 200;
+player.update(0.1, input, 1920);
+assert.ok(player.x > 200, 'player moves on the world X axis');
+assert.equal(player.direction, 'right');
+assert.ok(IsoDepthEngine.getPerspectiveScale(GameConfig.DEPTH.LANE_BOTTOM) > IsoDepthEngine.getPerspectiveScale(GameConfig.DEPTH.LANE_TOP));
+const projectedTiles = IsoDepthEngine.getDiamondGrid(160, GameConfig.LOGICAL_WIDTH);
+assert.ok(projectedTiles.length > 0 && projectedTiles.every((tile) => tile.w > tile.h), 'terrain projection yields visible perspective-scaled diamond cells');
+assert.ok(projectedTiles.some((tile) => tile.x >= 0 && tile.x <= GameConfig.LOGICAL_WIDTH), 'diamond terrain follows the camera viewport');
+assert.ok(projectedTiles.every((tile) => tile.y >= 128 && tile.y <= 270), 'terrain diamonds stay within the projected ground plane');
+
+const cmd = new CommandBuffer(8);
+cmd.drawQuad({ x: 0, y: 0, w: 2, h: 2, layer: 2, depthY: 10 });
+cmd.drawQuad({ x: 0, y: 0, w: 2, h: 2, layer: 2, depthY: 4 });
+cmd.drawDiamond({ x: 1, y: 1, w: 4, h: 2, layer: 1, depthY: 20 });
+cmd.drawQuad({ x: 0, y: 0, w: 2, h: 2, layer: 2, depthY: 4 });
+cmd.sortCommands();
+assert.equal(cmd.quadCommands[0].shape, 'diamond', 'terrain diamonds remain behind depth-sorted entities');
+assert.deepEqual(cmd.quadCommands.slice(1).map(({ depthY }) => depthY), [4, 4, 10], 'depth commands sort back-to-front');
+assert.deepEqual(cmd.quadCommands.slice(1, 3).map(({ order }) => order), [1, 3], 'same-depth draw commands retain deterministic insertion order');
+
+const frame = createFrame(...sparkArc.meta.size);
+const fx = createFx(sparkArc, { x: sparkArc.meta.origin[0], y: sparkArc.meta.origin[1], seed: 1 });
+fx.update(1 / 60);
+clearFrame(frame);
+fx.draw(frame, 'front');
+const pixels = composite(frame, new Uint8ClampedArray(frame.w * frame.h * 4), null);
+assert.ok(pixels.some((value, index) => index % 4 === 3 && value > 0), 'vendored PixelFX module renders visible pixels');
+
+const peers = new NetworkSyncStub();
+peers.update(0.1);
+assert.equal(peers.connected, false);
+assert.equal(peers.roomId, null);
+assert.equal(peers.localOnly, true);
+assert.deepEqual(peers.remotePlayers, [], 'offline mode does not display fake remote peers');
+assert.equal(peers.setChatMessage('peer_1', 'Hello'), false);
+const reactionEnemy = new Enemy25D({ id: 'reaction', name: 'Wood Enemy', element: 'WOOD', x: 0, y: 0, maxHp: 80 });
+assert.deepEqual(reactionEnemy.takeElementalDamage(20, 'FIRE'), { dealt: 27, reaction: true });
+
+player.x = 280;
+player.y = 152;
+for (let i = 0; i < 20; i++) player.update(0.05, input, 1920, [{ x: 310, y: 152, radiusX: 13, radiusY: 9 }]);
+assert.ok(player.x < 298, 'world collider blocks walking through a tree');
+const followCamera = new Camera({ worldWidth: 1920 });
+followCamera.follow({ x: 500 }, 0.2);
+assert.ok(followCamera.x > 0, 'camera follows the player across the world');
+followCamera.setViewportSize(320, 180);
+followCamera.setWorldSize(800);
+followCamera.follow({ x: 790 }, 1);
+assert.equal(followCamera.x, 480, 'camera clamps its position to resized viewport and world bounds');
+followCamera.setViewportSize(900, 180);
+assert.equal(followCamera.x, 0, 'camera resets safely when the world is narrower than its viewport');
+assert.deepEqual(
+  Object.values(GameConfig.GRAPHICS_PRESETS).map(({ maxEffects, effectBudget }) => [maxEffects, effectBudget]),
+  [[3, 8], [8, 20], [16, 36], [24, 48]]
+);
+
+console.log('PASS save persistence, combat combo/skill, quest chain, crafting, fishing, dungeon, PvP, movement, depth sorting, PixelFX rendering, offline network stub');
