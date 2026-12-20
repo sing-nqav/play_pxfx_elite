@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { InputManager } from '../src/core/InputManager.js';
 import { Player25D } from '../src/entities/Player25D.js';
+import { Input as OpenWorldInput } from '../src/openworld/core/Input.js';
 
 class FakeElement {
   constructor(dataset = {}, rect = null) {
@@ -138,4 +139,17 @@ assert.match(markup, /data-move="left"/);
 assert.match(markup, /data-move="down"/);
 assert.match(markup, /data-move="right"/);
 assert.match(markup, /id="touch-interact"/);
+assert.match(markup, /id="touch-joystick"/);
+assert.match(markup, /data-touch-action="KeyJ"/);
+assert.match(markup, /data-touch-action="KeyK"/);
+assert.match(markup, /data-touch-action="KeyI"/);
+assert.match(markup, /id="inventory-panel"/);
+
+const openWorldInput = new OpenWorldInput();
+openWorldInput.setTouchVector(0.6, -0.8);
+const analogVector = openWorldInput.movement();
+assert.ok(Math.abs(analogVector.x - 0.6) < 0.001);
+assert.ok(Math.abs(analogVector.y + 0.8) < 0.001);
+openWorldInput.clear();
+assert.deepEqual(openWorldInput.movement(), { x: 0, y: 0 });
 console.log('PASS legacy touch input and active top-down directional/action controls');

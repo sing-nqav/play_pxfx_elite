@@ -1,0 +1,673 @@
+{
+  "name": "Fire Male adventurer",
+  "frameWidth": 48,
+  "frameHeight": 64,
+  "frameCount": 192,
+  "columns": 24,
+  "rows": 8,
+  "anchor": {
+    "x": 0.5,
+    "y": 0.92
+  },
+  "directions": {
+    "down": {
+      "row": 0
+    },
+    "down_right": {
+      "row": 1
+    },
+    "right": {
+      "row": 2
+    },
+    "up_right": {
+      "row": 3
+    },
+    "up": {
+      "row": 4
+    },
+    "up_left": {
+      "row": 5
+    },
+    "left": {
+      "row": 6
+    },
+    "down_left": {
+      "row": 7
+    }
+  },
+  "animations": {
+    "idle_down": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_down": {
+      "frames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_down": {
+      "frames": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_down": {
+      "frames": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_down": {
+      "frames": [
+        14,
+        15,
+        16
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_down": {
+      "frames": [
+        17,
+        18
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_down": {
+      "frames": [
+        19
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_down": {
+      "frames": [
+        20,
+        21
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_down": {
+      "frames": [
+        22,
+        23
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_down_right": {
+      "frames": [
+        24,
+        25
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_down_right": {
+      "frames": [
+        26,
+        27,
+        28,
+        29
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_down_right": {
+      "frames": [
+        30,
+        31,
+        32,
+        33
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_down_right": {
+      "frames": [
+        34,
+        35,
+        36,
+        37
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_down_right": {
+      "frames": [
+        38,
+        39,
+        40
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_down_right": {
+      "frames": [
+        41,
+        42
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_down_right": {
+      "frames": [
+        43
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_down_right": {
+      "frames": [
+        44,
+        45
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_down_right": {
+      "frames": [
+        46,
+        47
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_right": {
+      "frames": [
+        48,
+        49
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_right": {
+      "frames": [
+        50,
+        51,
+        52,
+        53
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_right": {
+      "frames": [
+        54,
+        55,
+        56,
+        57
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_right": {
+      "frames": [
+        58,
+        59,
+        60,
+        61
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_right": {
+      "frames": [
+        62,
+        63,
+        64
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_right": {
+      "frames": [
+        65,
+        66
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_right": {
+      "frames": [
+        67
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_right": {
+      "frames": [
+        68,
+        69
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_right": {
+      "frames": [
+        70,
+        71
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_up_right": {
+      "frames": [
+        72,
+        73
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_up_right": {
+      "frames": [
+        74,
+        75,
+        76,
+        77
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_up_right": {
+      "frames": [
+        78,
+        79,
+        80,
+        81
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_up_right": {
+      "frames": [
+        82,
+        83,
+        84,
+        85
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_up_right": {
+      "frames": [
+        86,
+        87,
+        88
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_up_right": {
+      "frames": [
+        89,
+        90
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_up_right": {
+      "frames": [
+        91
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_up_right": {
+      "frames": [
+        92,
+        93
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_up_right": {
+      "frames": [
+        94,
+        95
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_up": {
+      "frames": [
+        96,
+        97
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_up": {
+      "frames": [
+        98,
+        99,
+        100,
+        101
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_up": {
+      "frames": [
+        102,
+        103,
+        104,
+        105
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_up": {
+      "frames": [
+        106,
+        107,
+        108,
+        109
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_up": {
+      "frames": [
+        110,
+        111,
+        112
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_up": {
+      "frames": [
+        113,
+        114
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_up": {
+      "frames": [
+        115
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_up": {
+      "frames": [
+        116,
+        117
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_up": {
+      "frames": [
+        118,
+        119
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_up_left": {
+      "frames": [
+        120,
+        121
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_up_left": {
+      "frames": [
+        122,
+        123,
+        124,
+        125
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_up_left": {
+      "frames": [
+        126,
+        127,
+        128,
+        129
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_up_left": {
+      "frames": [
+        130,
+        131,
+        132,
+        133
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_up_left": {
+      "frames": [
+        134,
+        135,
+        136
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_up_left": {
+      "frames": [
+        137,
+        138
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_up_left": {
+      "frames": [
+        139
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_up_left": {
+      "frames": [
+        140,
+        141
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_up_left": {
+      "frames": [
+        142,
+        143
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_left": {
+      "frames": [
+        144,
+        145
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_left": {
+      "frames": [
+        146,
+        147,
+        148,
+        149
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_left": {
+      "frames": [
+        150,
+        151,
+        152,
+        153
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_left": {
+      "frames": [
+        154,
+        155,
+        156,
+        157
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_left": {
+      "frames": [
+        158,
+        159,
+        160
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_left": {
+      "frames": [
+        161,
+        162
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_left": {
+      "frames": [
+        163
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_left": {
+      "frames": [
+        164,
+        165
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_left": {
+      "frames": [
+        166,
+        167
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "idle_down_left": {
+      "frames": [
+        168,
+        169
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_down_left": {
+      "frames": [
+        170,
+        171,
+        172,
+        173
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "run_down_left": {
+      "frames": [
+        174,
+        175,
+        176,
+        177
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "attack_down_left": {
+      "frames": [
+        178,
+        179,
+        180,
+        181
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "skill_down_left": {
+      "frames": [
+        182,
+        183,
+        184
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "dodge_down_left": {
+      "frames": [
+        185,
+        186
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "hurt_down_left": {
+      "frames": [
+        187
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "death_down_left": {
+      "frames": [
+        188,
+        189
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "interact_down_left": {
+      "frames": [
+        190,
+        191
+      ],
+      "fps": 5,
+      "loop": false
+    }
+  },
+  "palette": [
+    "#ef7136",
+    "#5a2a20",
+    "#b94d32",
+    "#1e1b1f",
+    "#c8a472",
+    "#f4ebcd"
+  ],
+  "license": "project-generated"
+}

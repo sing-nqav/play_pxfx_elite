@@ -98,6 +98,20 @@ export class OpenWorldGame {
     return this.interactions.interact();
   }
 
+  setPlayerProfile(profile) {
+    if (!profile || typeof profile !== 'object') return false;
+    this.savedState.player = {
+      ...(this.savedState.player ?? {}),
+      ...profile,
+      creationComplete: true
+    };
+    this.player.profile = this.savedState.player;
+    if (typeof profile.assetId === 'string') this.playerAssetId = profile.assetId;
+    this.saveSystem.markDirty();
+    this.saveSystem.flush(this._snapshot());
+    return true;
+  }
+
   gather() {
     return this.interactions.gather();
   }
@@ -351,8 +365,15 @@ export class OpenWorldGame {
   _validateActiveAssets() {
     const player = this.assets.get(this.playerAssetId);
     if (!player) throw new Error(`Required oblique player asset is unavailable: ${this.playerAssetId}.`);
-    for (const direction of ['down', 'left', 'right', 'up']) {
-      for (const animation of ['idle', 'walk']) {
+    const frameWidth = player.metadata?.frameWidth ?? 32;
+    const directions = frameWidth >= 48
+      ? ['down', 'down_right', 'right', 'up_right', 'up', 'up_left', 'left', 'down_left']
+      : ['down', 'left', 'right', 'up'];
+    const animations = frameWidth >= 48
+      ? ['idle', 'walk', 'run', 'attack', 'skill', 'dodge', 'hurt', 'death', 'interact']
+      : ['idle', 'walk'];
+    for (const direction of directions) {
+      for (const animation of animations) {
         const frames = player.metadata.animations?.[`${animation}_${direction}`]?.frames;
         if (!Array.isArray(frames) || !frames.length) {
           throw new Error(`Oblique player sprite is missing ${animation}_${direction} frames.`);

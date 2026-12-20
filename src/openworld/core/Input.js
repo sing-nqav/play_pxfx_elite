@@ -12,6 +12,7 @@ export class Input {
     this.target = null;
     this.pointerTarget = null;
     this.pointer = null;
+    this.touchVector = { x: 0, y: 0 };
     this.panPointer = null;
     this.panDelta = { x: 0, y: 0 };
     this.wheelDelta = 0;
@@ -94,6 +95,10 @@ export class Input {
     else this.keys.delete(code);
   }
 
+  setTouchVector(x, y) {
+    this.touchVector = { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0 };
+  }
+
   movement() {
     let x = 0;
     let y = 0;
@@ -108,6 +113,8 @@ export class Input {
       x += this.pointer.x;
       y += this.pointer.y;
     }
+    x += this.touchVector.x;
+    y += this.touchVector.y;
     const length = Math.hypot(x, y);
     return length > 1 ? { x: x / length, y: y / length } : { x, y };
   }
@@ -138,6 +145,7 @@ export class Input {
     this.keys.clear();
     this.pressed.clear();
     this.pointer = null;
+    this.touchVector = { x: 0, y: 0 };
     this.panPointer = null;
     this.panDelta = { x: 0, y: 0 };
     this.wheelDelta = 0;

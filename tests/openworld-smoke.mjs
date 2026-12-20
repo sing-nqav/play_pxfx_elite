@@ -87,7 +87,7 @@ game.setKey('KeyS', true);
 game.update(0.05);
 assert.ok(game.player.x > startX && game.player.y > startY,
   'projected diagonal input moves across both logical world axes');
-assert.equal(game.player.direction, 'down', 'diagonal motion retains a four-way facing direction');
+assert.equal(game.player.direction, 'down_right', 'diagonal motion resolves to an eight-way facing direction');
 game.setKey('KeyD', false);
 game.setKey('KeyS', false);
 const beforeScreenUp = game.map.projection.worldToScreen(game.player.x, game.player.y);

@@ -50,9 +50,19 @@ export class TileRenderer {
 
   drawCharacter(ctx, assetId, animation, direction, time, x, y, elevation = 0) {
     const point = this.map.projection.worldToScreen(x, y, elevation);
+    const asset = this.assets?.get(assetId);
+    const metadata = asset?.metadata ?? {};
+    const frameWidth = metadata.frameWidth || 32;
+    const frameHeight = metadata.frameHeight || 40;
+    const anchor = metadata.anchor || { x: 0.5, y: 0.92 };
+    const drawWidth = frameWidth;
+    const drawHeight = frameHeight;
     if (!this.assets?.draw(
       ctx, assetId, animation, direction, time,
-      point.x - 16, point.y - 40, 32, 40
+      point.x - drawWidth * anchor.x,
+      point.y - drawHeight * anchor.y,
+      drawWidth,
+      drawHeight
     )) throw new Error(`Missing oblique character animation: ${assetId}/${animation}_${direction}.`);
   }
 

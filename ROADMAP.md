@@ -63,6 +63,29 @@ The three roles were reinitialized as independent general-purpose read-only agen
 - Baseline suite and the new tests pass. A real browser at a fresh origin loaded local assets, migrated a legacy Nyx/Assassin/Lôi save into the canonical v2 save with inventory intact, retained the source save, and reported no game console errors.
 - P02 changed no rendered gameplay or asset files.
 
+## P03 — Character creation and 48×64 roster
+
+**Status: COMPLETE.** The active runtime now provides the P03 character-creation flow and eight elemental/gender-specific 48×64 isometric player atlases.
+
+- Added `src/openworld/data/CharacterCreationCatalog.js` and `src/openworld/ui/CharacterCreation.js`.
+- Added name, gender presentation, appearance, outfit, elemental identity and class choices. Class and element remain independent.
+- Added eight local PNG/JSON sheets: Fire, Water, Earth and Wind × male/female.
+- Each roster sheet uses 48×64 frames, a `{x: 0.5, y: 0.92}` foot pivot, eight directions and the idle/walk/run/attack/skill/dodge/hurt/death/interact animation contract.
+- Updated `OpenWorldGame`, `TileRenderer`, `Player`, `boot.js`, `OpenWorldSave` and `assets/openworld_manifest.json` so preview and in-world rendering use the selected atlas.
+- Added `tests/character-creation-smoke.mjs` and extended `tools/validate-openworld-assets.mjs`.
+- Browser verification showed the creation panel, selected Lyra/Water/Female/Ranged state, canonical save persistence and the new 48×64 player sprite in the live world.
+
+## P04 — Android controls and responsive HUD
+
+**Status: COMPLETE.** The active open-world runtime now has an analog joystick, independent touch action dock and local inventory panel.
+
+- Added `touch-joystick`, `touch-actions`, attack/skill/interact/inventory buttons and `inventory-panel` to the active HTML/CSS.
+- Added `Input.setTouchVector()` and pointer-vector composition to `src/openworld/core/Input.js`.
+- Added touch pointer handling for joystick position/dead-zone and independent action pointers in `src/openworld/boot.js`.
+- Added keyboard `I` and touch inventory rendering from the canonical profile and exploration inventory.
+- Retained the existing D-pad markup as optional compatibility and moved the coarse-pointer default to the analog joystick.
+- Extended `tests/touch-controls-smoke.mjs` for active joystick/action/inventory markup and normalized movement.
+
 ## Phase plan
 
 All paths below are relative to the repository root. “Dependencies” means internal phase prerequisites; no external package/service dependency is intended.
@@ -143,12 +166,12 @@ All paths below are relative to the repository root. “Dependencies” means in
 
 ```text
 P01 (complete)
-  -> P02 (profile/save/runtime contract)
-     -> P03 (character creation/art) -> P04 (Android controls)
+  -> P02 (profile/save/runtime contract) (complete)
+     -> P03 (character creation/art) (complete) -> P04 (Android controls) (complete)
      -> P05 (world) -> P06 (resources/farming) -> P07 (NPC/animals)
      -> P08 (RPG systems; also requires P03-P07)
      -> P09 (save/performance hardening)
      -> P10 (release; requires P02-P09)
 ```
 
-P01 and P02 are complete; P03–P10 remain planned. Character visual approval is the first P03 quality gate; no mass asset production is implied by the concept document.
+P01–P04 are complete. P05 is the next implementation phase: world routes and expansion, followed by P06–P10.

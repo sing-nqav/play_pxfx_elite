@@ -62,6 +62,32 @@ for (const direction of ['down', 'left', 'right', 'up']) {
   assert.ok(animations[`walk_${direction}`]?.frames?.length, `Player walk animation is missing ${direction}.`);
 }
 
+const rosterIds = [
+  'player.fire_male', 'player.fire_female',
+  'player.water_male', 'player.water_female',
+  'player.earth_male', 'player.earth_female',
+  'player.wind_male', 'player.wind_female'
+];
+for (const id of rosterIds) {
+  const metadata = metadataById.get(id);
+  assert.ok(metadata?.frameWidth === 48 && metadata?.frameHeight === 64,
+    `${id} must use 48x64 player frames.`);
+  assert.ok(metadata.anchor?.x === 0.5 && metadata.anchor?.y === 0.92,
+    `${id} must use the bottom-center foot pivot.`);
+  for (const direction of [
+    'down', 'down_right', 'right', 'up_right',
+    'up', 'up_left', 'left', 'down_left'
+  ]) {
+    for (const animation of [
+      'idle', 'walk', 'run', 'attack', 'skill',
+      'dodge', 'hurt', 'death', 'interact'
+    ]) {
+      assert.ok(metadata.animations?.[`${animation}_${direction}`]?.frames?.length,
+        `${id} is missing ${animation}_${direction}.`);
+    }
+  }
+}
+
 for (const species of manifest.animationMap.animals.species) {
   for (const direction of ['down', 'left', 'right', 'up']) {
     const animations = metadataById.get('animal.obliqueWildlife')?.animations ?? {};

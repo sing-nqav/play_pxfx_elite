@@ -37,6 +37,7 @@
       <button id="begin-button" class="begin-button" type="button">Enter the world <span aria-hidden="true">→</span></button>
       <p class="welcome-footnote">Progress is saved on this device.</p>
     </section>
+    <section id="character-create-panel" class="character-create-panel" hidden aria-label="Tạo nhân vật"></section>
     <aside id="controls-panel" class="controls-panel" hidden aria-label="Game controls">
       <button id="close-help" class="close-button" type="button" aria-label="Close controls">×</button>
       <p class="eyebrow">FIELD GUIDE</p>
@@ -49,7 +50,7 @@
         <div><dt>Alt / right drag</dt><dd>Pan the view</dd></div>
         <div><dt>Escape</dt><dd>Pause / resume</dd></div>
       </dl>
-      <p class="touch-note">On touchscreens, use the on-screen pad and action button.</p>
+      <p class="touch-note">On touchscreens, use the analog joystick and multitouch action dock.</p>
     </aside>
     <div id="touch-pad" class="touch-pad" aria-label="Movement controls">
       <button type="button" data-move="up" aria-label="Move up">↑</button>
@@ -57,7 +58,23 @@
       <button type="button" data-move="down" aria-label="Move down">↓</button>
       <button type="button" data-move="right" aria-label="Move right">→</button>
     </div>
-    <button id="touch-interact" class="touch-interact" type="button" aria-label="Interact">ACT</button>
+    <div id="touch-joystick" class="touch-joystick" aria-label="Analog joystick">
+      <span class="touch-joystick-ring"></span>
+      <span id="touch-joystick-thumb" class="touch-joystick-thumb"></span>
+    </div>
+    <div id="touch-actions" class="touch-actions" aria-label="Touch actions">
+      <button type="button" data-touch-action="KeyJ" aria-label="Attack"><span>⚔</span><small>Đánh</small></button>
+      <button type="button" data-touch-action="KeyK" aria-label="Skill"><span>✦</span><small>Skill</small></button>
+      <button type="button" data-touch-action="KeyI" aria-label="Inventory"><span>▦</span><small>Túi</small></button>
+      <button id="touch-interact" type="button" data-touch-action="KeyE" aria-label="Interact"><span>●</span><small>Tương tác</small></button>
+    </div>
+    <aside id="inventory-panel" class="inventory-panel" hidden aria-label="Túi đồ">
+      <button id="close-inventory" class="close-button" type="button" aria-label="Close inventory">×</button>
+      <p class="eyebrow">Hành trang</p>
+      <h2>Túi đồ</h2>
+      <div id="inventory-profile" class="inventory-profile"></div>
+      <div id="inventory-items" class="inventory-items"></div>
+    </aside>
     <footer class="world-footer">
       <span><i class="key-dot"></i> LOCAL WORLD</span>
       <span id="fps-counter">60 FPS</span>

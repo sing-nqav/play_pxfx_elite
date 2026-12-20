@@ -24,7 +24,9 @@ const DEFAULT_PLAYER = Object.freeze({
   appearanceId: 'wayfarer_male',
   outfitId: 'traveler',
   primaryElement: 'FIRE',
-  equipment: { weapon: 'Broadsword', armor: 'Knight Plate' }
+  equipment: { weapon: 'Broadsword', armor: 'Knight Plate' },
+  assetId: 'player.fire_male',
+  creationComplete: false
 });
 
 export function createDefaultWorldSave() {
@@ -115,6 +117,10 @@ export function migrateWorldSave(record) {
       ),
       outfitId: nonEmptyString(profile.outfitId ?? record.outfitId, legacyCharacter.id),
       primaryElement,
+      assetId: nonEmptyString(profile.assetId ?? record.assetId, legacyCharacter.id === 'traveler'
+        ? 'player.fire_male'
+        : profile.primaryElement === 'WATER' ? 'player.water_male' : 'player.fire_male'),
+      creationComplete: profile.creationComplete === true || record.creationComplete === true,
       equipment: {
         ...legacyCharacter.equipment,
         ...objectRecord(profile.equipment ?? record.equipment)

@@ -21,8 +21,18 @@ export class Player {
       return;
     }
 
-    if (Math.abs(facing.x) > Math.abs(facing.y)) this.direction = facing.x < 0 ? 'left' : 'right';
-    else this.direction = facing.y < 0 ? 'up' : 'down';
+    if (facing.x !== 0 || facing.y !== 0) {
+      const angle = Math.atan2(facing.y, facing.x);
+      const normalized = (angle + Math.PI * 2) % (Math.PI * 2);
+      if (normalized < Math.PI / 8 || normalized >= Math.PI * 15 / 8) this.direction = 'right';
+      else if (normalized < Math.PI * 3 / 8) this.direction = 'down_right';
+      else if (normalized < Math.PI * 5 / 8) this.direction = 'down';
+      else if (normalized < Math.PI * 7 / 8) this.direction = 'down_left';
+      else if (normalized < Math.PI * 9 / 8) this.direction = 'left';
+      else if (normalized < Math.PI * 11 / 8) this.direction = 'up_left';
+      else if (normalized < Math.PI * 13 / 8) this.direction = 'up';
+      else this.direction = 'up_right';
+    }
     const direction = projection.screenVectorToWorld(facing.x, facing.y);
     const speed = this.speed * (running ? 1.55 : 1);
     const dx = direction.x * speed * dt;

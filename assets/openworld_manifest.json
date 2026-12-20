@@ -10,6 +10,62 @@
       "license": "project-generated"
     },
     {
+      "id": "player.fire_male",
+      "src": "./assets/characters/fire_male_48x64.png",
+      "metadata": "./assets/characters/fire_male_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.fire_female",
+      "src": "./assets/characters/fire_female_48x64.png",
+      "metadata": "./assets/characters/fire_female_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.water_male",
+      "src": "./assets/characters/water_male_48x64.png",
+      "metadata": "./assets/characters/water_male_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.water_female",
+      "src": "./assets/characters/water_female_48x64.png",
+      "metadata": "./assets/characters/water_female_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.earth_male",
+      "src": "./assets/characters/earth_male_48x64.png",
+      "metadata": "./assets/characters/earth_male_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.earth_female",
+      "src": "./assets/characters/earth_female_48x64.png",
+      "metadata": "./assets/characters/earth_female_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.wind_male",
+      "src": "./assets/characters/wind_male_48x64.png",
+      "metadata": "./assets/characters/wind_male_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "player.wind_female",
+      "src": "./assets/characters/wind_female_48x64.png",
+      "metadata": "./assets/characters/wind_female_48x64.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
       "id": "animal.obliqueWildlife",
       "src": "./assets/animals/wildlife_oblique.png",
       "metadata": "./assets/animals/wildlife_oblique.json",
@@ -63,9 +119,13 @@
     "player": {
       "directionRows": {
         "down": 0,
-        "left": 1,
+        "down_right": 1,
         "right": 2,
-        "up": 3
+        "up_right": 3,
+        "up": 4,
+        "up_left": 5,
+        "left": 6,
+        "down_left": 7
       },
       "idle": "idle_{direction}",
       "walk": "walk_{direction}",
