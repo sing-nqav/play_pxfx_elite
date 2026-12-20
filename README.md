@@ -55,6 +55,9 @@ The previous project PNGs and licenses are preserved. `ASSET_MANIFEST.json`
 remains the legacy asset list; active 2.5D maps, sprite animations and terrain
 are described in `assets/openworld_manifest.json`.
 
+The full P01–P10 audit and implementation plan, including known inactive
+systems and character-art direction, is tracked in [`ROADMAP.md`](./ROADMAP.md).
+
 ## Validation
 
 ```sh

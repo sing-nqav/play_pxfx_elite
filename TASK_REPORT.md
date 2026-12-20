@@ -1,5 +1,12 @@
 # Task Report: 2.5D Isometric World Reconstruction
 
+## Current Upgrade Progress
+
+- **P01 — source/asset audit and roadmap:** complete. See `ROADMAP.md` for verified architecture, asset and gameplay status, the proposed character-art direction, phase dependencies, file plans, and acceptance criteria.
+- **P02–P10:** planned, not implemented in this task update.
+- P01 changed documentation only; the active runtime and asset set were not modified.
+- Three requested audit agents could not start because the agent runtime rejected the requested model. The P01 audit was completed directly; no agent review is claimed.
+
 ## Completed Tasks
 
 - Replaced the active flat top-down tile renderer with a 48×24 isometric-oblique projection while retaining logical Cartesian world coordinates for movement, collisions, saves, and interactions.
