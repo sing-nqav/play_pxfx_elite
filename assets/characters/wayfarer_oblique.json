@@ -1,0 +1,61 @@
+{
+  "name": "Oblique wayfarer, four walking directions",
+  "frameWidth": 32,
+  "frameHeight": 40,
+  "columns": 3,
+  "rows": 4,
+  "animations": {
+    "idle_down": {
+      "frames": [
+        1
+      ],
+      "fps": 1
+    },
+    "walk_down": {
+      "frames": [
+        0,
+        2
+      ],
+      "fps": 8
+    },
+    "idle_left": {
+      "frames": [
+        4
+      ],
+      "fps": 1
+    },
+    "walk_left": {
+      "frames": [
+        3,
+        5
+      ],
+      "fps": 8
+    },
+    "idle_right": {
+      "frames": [
+        7
+      ],
+      "fps": 1
+    },
+    "walk_right": {
+      "frames": [
+        6,
+        8
+      ],
+      "fps": 8
+    },
+    "idle_up": {
+      "frames": [
+        10
+      ],
+      "fps": 1
+    },
+    "walk_up": {
+      "frames": [
+        9,
+        11
+      ],
+      "fps": 8
+    }
+  }
+}

@@ -12,24 +12,30 @@ export class Player {
     this.animationTime = 0;
   }
 
-  update(dt, movement, world) {
-    const direction = normalizeVector(movement.x, movement.y);
-    this.moving = direction.x !== 0 || direction.y !== 0;
+  update(dt, movement, world, projection, running = false) {
+    const facing = normalizeVector(movement.x, movement.y);
+    this.moving = facing.x !== 0 || facing.y !== 0;
     this.animationTime += dt;
     if (!this.moving) {
       return;
     }
 
-    if (Math.abs(direction.x) > Math.abs(direction.y)) this.direction = direction.x < 0 ? 'left' : 'right';
-    else this.direction = direction.y < 0 ? 'up' : 'down';
-    const dx = direction.x * this.speed * dt;
-    const dy = direction.y * this.speed * dt;
+    if (Math.abs(facing.x) > Math.abs(facing.y)) this.direction = facing.x < 0 ? 'left' : 'right';
+    else this.direction = facing.y < 0 ? 'up' : 'down';
+    const direction = projection.screenVectorToWorld(facing.x, facing.y);
+    const speed = this.speed * (running ? 1.55 : 1);
+    const dx = direction.x * speed * dt;
+    const dy = direction.y * speed * dt;
     const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 6));
     for (let i = 0; i < steps; i++) {
       const stepX = dx / steps;
       const stepY = dy / steps;
-      if (!world.isBlockedAABB(this.x + stepX, this.y, this.radiusX, this.radiusY)) this.x += stepX;
-      if (!world.isBlockedAABB(this.x, this.y + stepY, this.radiusX, this.radiusY)) this.y += stepY;
+      if (!world.isBlockedAABB(
+        this.x + stepX, this.y, this.radiusX, this.radiusY, this.x, this.y
+      )) this.x += stepX;
+      if (!world.isBlockedAABB(
+        this.x, this.y + stepY, this.radiusX, this.radiusY, this.x, this.y
+      )) this.y += stepY;
     }
   }
 

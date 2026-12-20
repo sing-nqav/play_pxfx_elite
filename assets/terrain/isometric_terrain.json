@@ -1,0 +1,117 @@
+{
+  "name": "Oblique ground and elevation tiles",
+  "frameWidth": 48,
+  "frameHeight": 40,
+  "columns": 6,
+  "rows": 3,
+  "animations": {
+    "grass": {
+      "frames": [
+        0
+      ],
+      "fps": 1
+    },
+    "grass_light": {
+      "frames": [
+        1
+      ],
+      "fps": 1
+    },
+    "grass_forest": {
+      "frames": [
+        2
+      ],
+      "fps": 1
+    },
+    "dirt": {
+      "frames": [
+        3
+      ],
+      "fps": 1
+    },
+    "village_road": {
+      "frames": [
+        4
+      ],
+      "fps": 1
+    },
+    "stone": {
+      "frames": [
+        5
+      ],
+      "fps": 1
+    },
+    "sand": {
+      "frames": [
+        6
+      ],
+      "fps": 1
+    },
+    "water": {
+      "frames": [
+        7
+      ],
+      "fps": 1
+    },
+    "deep_water": {
+      "frames": [
+        8
+      ],
+      "fps": 1
+    },
+    "shore": {
+      "frames": [
+        9
+      ],
+      "fps": 1
+    },
+    "bridge": {
+      "frames": [
+        10
+      ],
+      "fps": 1
+    },
+    "farm_soil": {
+      "frames": [
+        11
+      ],
+      "fps": 1
+    },
+    "crop_rows": {
+      "frames": [
+        12
+      ],
+      "fps": 1
+    },
+    "cave_floor": {
+      "frames": [
+        13
+      ],
+      "fps": 1
+    },
+    "ramp_grass": {
+      "frames": [
+        14
+      ],
+      "fps": 1
+    },
+    "cliff_grass": {
+      "frames": [
+        15
+      ],
+      "fps": 1
+    },
+    "cliff_rock": {
+      "frames": [
+        16
+      ],
+      "fps": 1
+    },
+    "flowers": {
+      "frames": [
+        17
+      ],
+      "fps": 1
+    }
+  }
+}

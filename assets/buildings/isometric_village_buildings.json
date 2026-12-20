@@ -1,0 +1,39 @@
+{
+  "name": "Hearthvale isometric buildings",
+  "frameWidth": 96,
+  "frameHeight": 112,
+  "columns": 3,
+  "rows": 1,
+  "animations": {
+    "cottage": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "smithy_workshop": {
+      "frames": [
+        1
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "shrine_inn": {
+      "frames": [
+        2
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    }
+  }
+}

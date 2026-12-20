@@ -1,50 +1,53 @@
-# Task Report: Top-Down Open World Rebuild
+# Task Report: 2.5D Isometric World Reconstruction
 
 ## Completed Tasks
 
-- Replaced the active side-scrolling entry point with a modular top-down Canvas 2D game.
-- Added eight-direction movement, camera follow, collision, depth sorting, responsive HUD, keyboard and touch controls.
-- Added seven connected explorable regions: forest, village, grassland, lake/river, mountains, caves, and dungeon.
-- Integrated local NPCs, wildlife, gathering, interaction prompts, region transitions, and offline exploration saves.
-- Reused existing project tilesets, props, NPC art, gates, and other assets; generated only the missing directional player, wildlife, and village-building sheets.
-- Added strict active-asset loading and an open-world asset manifest with animation metadata.
-- Updated the project README and documented controls, architecture, and hosting.
+- Replaced the active flat top-down tile renderer with a 48×24 isometric-oblique projection while retaining logical Cartesian world coordinates for movement, collisions, saves, and interactions.
+- Added screen/world conversion, depth sorting, elevated cliff faces, accessible ramps, camera follow, wheel/key zoom, and drag panning.
+- Recomposed the starting region as Hearthvale: village square, residences, roads, fenced crop rows, lake/shoreline/bridge, woodland resources, and an elevated mining ridge.
+- Rebuilt the terrain rendering across connected forest, grassland, lake/river, mountain, cave, and dungeon regions.
+- Added real PNG sheets and animation metadata for terrain transitions, props, village buildings, the player, villagers, and wildlife. Existing legacy art and assets remain intact.
+- Kept NPC interaction, gathering, offline saves, and region transitions in the active runtime.
 
 ## Modified Files
 
-- `index.html`, `styles/openworld.css`
-- `src/openworld/**`
-- `assets/openworld_manifest.json`, `ASSET_MANIFEST.json`
-- `tests/openworld-smoke.mjs`, `tests/touch-controls-smoke.mjs`
-- `tools/validate-openworld-assets.mjs`
-- `package.json`, `README.md`, `ASSET_LICENSES.md`
+- `src/openworld/core/IsoProjection.js`, `Camera.js`, `Input.js`
+- `src/openworld/OpenWorldGame.js`, `player/Player.js`, `world/WorldMap.js`, `world/TileRenderer.js`
+- `index.html`, `README.md`, `assets/openworld_manifest.json`
+- `tests/openworld-smoke.mjs`, `tools/validate-openworld-assets.mjs`
+- `tools/generate_isometric_assets.py`
 
 ## Created Assets
 
-- `assets/characters/topdown_wayfarer.png` and metadata
-- `assets/animals/topdown_wildlife.png` and metadata
-- `assets/buildings/topdown_village_buildings.png` and metadata
-- Deterministic asset generators in `tools/generate_topdown_*.py`
+- `assets/terrain/isometric_terrain.png` and animation metadata
+- `assets/environment/isometric_props.png` and animation metadata
+- `assets/buildings/isometric_village_buildings.png` and metadata
+- `assets/characters/wayfarer_oblique.png` and metadata
+- `assets/npcs/*_oblique.png` and metadata for the active villagers
+- `assets/animals/wildlife_oblique.png` and metadata
 
-## Integrated Systems
+## MCP Capability Audit
 
-- Modular game bootstrap, input, camera, rendering, physics/collision, world/region management, player, NPCs, animals, interaction, UI, and local saves.
-- The supplied source-reference ZIP was inspected; it contains source and documentation but no image assets or atlas metadata. Existing repository assets were reused where suitable.
+- The available tool registry contained no Gemini pixel-art drawing/image-generation MCP.
+- The supplied `pixel-25d-mcp.zip` was inspected directly. Its MCP source defines the `pixel://25d/art-bible` resource, `build_25d_prompt` tool (asset name, theme, grid size, sprite-sheet flag), and `quantize_and_pixelate` tool (input/output PNG paths, dimensions, optional palette theme/background removal).
+- Neither tool generates an image; the package requires `@modelcontextprotocol/sdk`, `zod`, and `pngjs`, none installed in this session. Its auto-install path was not run. Consequently, this rebuild does **not** claim MCP-generated artwork.
+- To avoid CSS substitutes, the new pixel-art sheets were hand-authored as deterministic raster assets by the local Python-standard-library generator and integrated into the game manifest/rendering pipeline. This is the known unmet MCP-generation acceptance item.
 
 ## Test Results
 
-- `npm run check` passed, including legacy checks, open-world smoke tests, and manifest validation.
-- `node tools/validate-assets.mjs` passed.
-- `node tools/validate-openworld-assets.mjs` passed.
-- JavaScript syntax checks and `git diff --check` passed.
-- Browser smoke check loaded the game without console errors; keyboard movement updated player coordinates. The game ran at 60 FPS at an 844×390 landscape viewport.
+- `npm run check` passed, including gameplay, offline-save, asset mapping, touch controls, projection/world smoke tests, and isometric manifest validation.
+- `node tools/validate-assets.mjs` and `node tools/validate-openworld-assets.mjs` passed.
+- All open-world JavaScript modules and the asset generator passed syntax checks; `git diff --check` passed.
+- Browser build ran without console errors. Keyboard movement advanced in projected screen space; NPC interaction, a portal transition, camera zoom/pan, and a 60 FPS desktop view were exercised.
+- The map is fully local and runs without a backend.
 
 ## Remaining Issues
 
-- No dedicated Android device or physical touch-screen validation was available.
-- This is a playable foundation with procedurally generated regions; authored narrative, progression, class/element/skill systems, and bespoke dungeon content remain future work.
+- MCP-driven image generation could not be completed because no Gemini image MCP was registered and the supplied server only builds prompts/processes existing PNGs.
+- No physical Android device was available for touch-performance testing.
+- The world now has its reconstructed visual foundation; authored story/progression and detailed unique encounters remain future content.
 
 ## Next Tasks
 
-- Test on a physical Android device and tune touch controls/performance as needed.
-- Expand the world with authored encounters and progression after validating the current playable region system.
+- If desired, register a real Gemini image-generation MCP and replace or refine the hand-authored sheets through that pipeline.
+- Validate the touch UI and performance on a physical Android device.

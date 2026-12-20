@@ -128,7 +128,7 @@ async function start() {
     const game = new OpenWorldGame({
       canvas,
       assets,
-      playerAssetId: 'player.topdownWayfarer',
+      playerAssetId: 'player.obliqueWayfarer',
       onMessage: showMessage
     });
     window.__PIXEL_WORLD__ = game;

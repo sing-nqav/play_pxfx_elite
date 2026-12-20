@@ -1,0 +1,57 @@
+{
+  "name": "Oblique villager: npc_fisher_kai",
+  "frameWidth": 32,
+  "frameHeight": 40,
+  "columns": 1,
+  "rows": 4,
+  "animations": {
+    "idle_down": {
+      "frames": [
+        0
+      ],
+      "fps": 1
+    },
+    "walk_down": {
+      "frames": [
+        0
+      ],
+      "fps": 8
+    },
+    "idle_left": {
+      "frames": [
+        1
+      ],
+      "fps": 1
+    },
+    "walk_left": {
+      "frames": [
+        1
+      ],
+      "fps": 8
+    },
+    "idle_right": {
+      "frames": [
+        2
+      ],
+      "fps": 1
+    },
+    "walk_right": {
+      "frames": [
+        2
+      ],
+      "fps": 8
+    },
+    "idle_up": {
+      "frames": [
+        3
+      ],
+      "fps": 1
+    },
+    "walk_up": {
+      "frames": [
+        3
+      ],
+      "fps": 8
+    }
+  }
+}

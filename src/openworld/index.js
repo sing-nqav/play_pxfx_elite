@@ -1,5 +1,6 @@
 export { OpenWorldGame } from './OpenWorldGame.js';
 export { Camera } from './core/Camera.js';
+export { IsoProjection } from './core/IsoProjection.js';
 export { Input } from './core/Input.js';
 export { AssetAdapter } from './assets/AssetRegistry.js';
 export { WorldEntity } from './entities/WorldEntity.js';

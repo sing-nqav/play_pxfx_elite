@@ -1,0 +1,113 @@
+{
+  "name": "Oblique woodland wildlife",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "columns": 2,
+  "rows": 8,
+  "animations": {
+    "idle_hare_down": {
+      "frames": [
+        0
+      ],
+      "fps": 1
+    },
+    "walk_hare_down": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 6
+    },
+    "idle_hare_left": {
+      "frames": [
+        2
+      ],
+      "fps": 1
+    },
+    "walk_hare_left": {
+      "frames": [
+        2,
+        3
+      ],
+      "fps": 6
+    },
+    "idle_hare_right": {
+      "frames": [
+        4
+      ],
+      "fps": 1
+    },
+    "walk_hare_right": {
+      "frames": [
+        4,
+        5
+      ],
+      "fps": 6
+    },
+    "idle_hare_up": {
+      "frames": [
+        6
+      ],
+      "fps": 1
+    },
+    "walk_hare_up": {
+      "frames": [
+        6,
+        7
+      ],
+      "fps": 6
+    },
+    "idle_deer_down": {
+      "frames": [
+        8
+      ],
+      "fps": 1
+    },
+    "walk_deer_down": {
+      "frames": [
+        8,
+        9
+      ],
+      "fps": 6
+    },
+    "idle_deer_left": {
+      "frames": [
+        10
+      ],
+      "fps": 1
+    },
+    "walk_deer_left": {
+      "frames": [
+        10,
+        11
+      ],
+      "fps": 6
+    },
+    "idle_deer_right": {
+      "frames": [
+        12
+      ],
+      "fps": 1
+    },
+    "walk_deer_right": {
+      "frames": [
+        12,
+        13
+      ],
+      "fps": 6
+    },
+    "idle_deer_up": {
+      "frames": [
+        14
+      ],
+      "fps": 1
+    },
+    "walk_deer_up": {
+      "frames": [
+        14,
+        15
+      ],
+      "fps": 6
+    }
+  }
+}

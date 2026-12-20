@@ -1,0 +1,169 @@
+{
+  "name": "Oblique environment props",
+  "frameWidth": 64,
+  "frameHeight": 80,
+  "columns": 4,
+  "rows": 4,
+  "animations": {
+    "oak": {
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "pine": {
+      "frames": [
+        1
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "young_tree": {
+      "frames": [
+        2
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "berry_bush": {
+      "frames": [
+        3
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "ore_rock": {
+      "frames": [
+        4
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "crystal_ore": {
+      "frames": [
+        5
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "flower_clump": {
+      "frames": [
+        6
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "fence_east": {
+      "frames": [
+        7
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "fence_south": {
+      "frames": [
+        8
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "campfire": {
+      "frames": [
+        9
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "well": {
+      "frames": [
+        10
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "vegetable_crate": {
+      "frames": [
+        11
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "signpost": {
+      "frames": [
+        12
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "reed_clump": {
+      "frames": [
+        13
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "mine_entrance": {
+      "frames": [
+        14
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    },
+    "stump": {
+      "frames": [
+        15
+      ],
+      "fps": 1,
+      "pivot": [
+        0.5,
+        1
+      ]
+    }
+  }
+}

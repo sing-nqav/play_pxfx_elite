@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 const manifestPath = resolve('assets/openworld_manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-assert.equal(manifest.projection, 'top-down');
+assert.equal(manifest.projection, 'isometric-oblique');
 assert.ok(Array.isArray(manifest.assets) && manifest.assets.length > 0);
 
 const ids = new Set();
@@ -31,7 +31,14 @@ for (const entry of manifest.assets) {
     assert.ok(Number.isInteger(metadata.rows) && metadata.rows > 0, `${entry.id} needs a positive row count.`);
     assert.ok(width >= metadata.columns * metadata.frameWidth, `${entry.id} columns exceed image width.`);
     assert.ok(height >= metadata.rows * metadata.frameHeight, `${entry.id} rows exceed image height.`);
-    assert.ok(metadata.columns * metadata.rows >= metadata.frameCount, `${entry.id} frame count exceeds its grid.`);
+    const frameCount = metadata.frameCount ?? metadata.columns * metadata.rows;
+    assert.ok(metadata.columns * metadata.rows >= frameCount, `${entry.id} frame count exceeds its grid.`);
+    for (const [animationName, animation] of Object.entries(metadata.animations ?? {})) {
+      for (const frame of animation.frames ?? []) {
+        assert.ok(Number.isInteger(frame) && frame >= 0 && frame < frameCount,
+          `${entry.id}.${animationName} references invalid frame ${frame}.`);
+      }
+    }
   }
   if (metadata.frameCount !== undefined) {
     assert.ok(
@@ -50,18 +57,30 @@ for (const entry of manifest.assets) {
 for (const direction of ['down', 'left', 'right', 'up']) {
   assert.ok(Number.isInteger(manifest.animationMap.player.directionRows[direction]),
     `Player animation mapping is missing ${direction}.`);
-  const animations = metadataById.get('player.topdownWayfarer')?.animations ?? {};
+  const animations = metadataById.get('player.obliqueWayfarer')?.animations ?? {};
   assert.ok(animations[`idle_${direction}`]?.frames?.length, `Player idle animation is missing ${direction}.`);
   assert.ok(animations[`walk_${direction}`]?.frames?.length, `Player walk animation is missing ${direction}.`);
 }
 
 for (const species of manifest.animationMap.animals.species) {
   for (const direction of ['down', 'left', 'right', 'up']) {
-    const animations = metadataById.get('animal.wildlife')?.animations ?? {};
+    const animations = metadataById.get('animal.obliqueWildlife')?.animations ?? {};
     assert.ok(animations[`idle_${species}_${direction}`]?.frames?.length,
       `${species} idle animation is missing ${direction}.`);
     assert.ok(animations[`walk_${species}_${direction}`]?.frames?.length,
       `${species} walk animation is missing ${direction}.`);
+  }
+}
+
+const terrainAnimations = metadataById.get('terrain.isometric')?.animations ?? {};
+for (const surface of manifest.animationMap.terrain.surfaces) {
+  assert.ok(terrainAnimations[surface]?.frames?.length, `Isometric surface is missing ${surface}.`);
+}
+
+for (const npcId of ['npc.elder_sol', 'npc.smith_vulcan', 'npc.fisher_kai']) {
+  const animations = metadataById.get(npcId)?.animations ?? {};
+  for (const direction of ['down', 'left', 'right', 'up']) {
+    assert.ok(animations[`idle_${direction}`]?.frames?.length, `${npcId} idle animation is missing ${direction}.`);
   }
 }
 

@@ -12,6 +12,9 @@ export class Input {
     this.target = null;
     this.pointerTarget = null;
     this.pointer = null;
+    this.panPointer = null;
+    this.panDelta = { x: 0, y: 0 };
+    this.wheelDelta = 0;
     this._onKeyDown = (event) => {
       if (!this.keys.has(event.code)) this.pressed.add(event.code);
       this.keys.add(event.code);
@@ -22,13 +25,33 @@ export class Input {
     this._onKeyUp = (event) => this.keys.delete(event.code);
     this._onBlur = () => this.clear();
     this._onPointerDown = (event) => {
+      if (event.button === 1 || event.button === 2 || event.altKey) {
+        this.panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        event.preventDefault?.();
+        this.pointerTarget?.setPointerCapture?.(event.pointerId);
+        return;
+      }
       this.pointer = this._pointerVector(event);
       this.target?.setPointerCapture?.(event.pointerId);
     };
     this._onPointerMove = (event) => {
+      if (this.panPointer?.id === event.pointerId) {
+        this.panDelta.x += event.clientX - this.panPointer.x;
+        this.panDelta.y += event.clientY - this.panPointer.y;
+        this.panPointer.x = event.clientX;
+        this.panPointer.y = event.clientY;
+        return;
+      }
       if (this.pointer) this.pointer = this._pointerVector(event);
     };
-    this._onPointerUp = () => { this.pointer = null; };
+    this._onPointerUp = (event) => {
+      this.pointer = null;
+      if (!event || this.panPointer?.id === event.pointerId) this.panPointer = null;
+    };
+    this._onWheel = (event) => {
+      this.wheelDelta += event.deltaY;
+      event.preventDefault?.();
+    };
   }
 
   attach(target = globalThis.window, pointerTarget = target) {
@@ -44,6 +67,7 @@ export class Input {
     this.pointerTarget.addEventListener('pointermove', this._onPointerMove);
     this.pointerTarget.addEventListener('pointerup', this._onPointerUp);
     this.pointerTarget.addEventListener('pointercancel', this._onPointerUp);
+    this.pointerTarget.addEventListener('wheel', this._onWheel, { passive: false });
   }
 
   detach() {
@@ -57,6 +81,7 @@ export class Input {
       this.pointerTarget.removeEventListener('pointermove', this._onPointerMove);
       this.pointerTarget.removeEventListener('pointerup', this._onPointerUp);
       this.pointerTarget.removeEventListener('pointercancel', this._onPointerUp);
+      this.pointerTarget.removeEventListener('wheel', this._onWheel);
     }
     this.target = null;
     this.pointerTarget = null;
@@ -93,6 +118,18 @@ export class Input {
     return found;
   }
 
+  consumeCameraPan() {
+    const delta = this.panDelta;
+    this.panDelta = { x: 0, y: 0 };
+    return delta;
+  }
+
+  consumeWheel() {
+    const delta = this.wheelDelta;
+    this.wheelDelta = 0;
+    return delta;
+  }
+
   endFrame() {
     this.pressed.clear();
   }
@@ -101,6 +138,9 @@ export class Input {
     this.keys.clear();
     this.pressed.clear();
     this.pointer = null;
+    this.panPointer = null;
+    this.panDelta = { x: 0, y: 0 };
+    this.wheelDelta = 0;
   }
 
   _pointerVector(event) {
