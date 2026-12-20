@@ -4,6 +4,7 @@ export class Player {
   constructor(x, y, options = {}) {
     this.x = x;
     this.y = y;
+    this.profile = options.profile ?? null;
     this.speed = options.speed ?? 150;
     this.radiusX = 9;
     this.radiusY = 7;

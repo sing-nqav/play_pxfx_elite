@@ -44,7 +44,7 @@ export class OpenWorldGame {
     const spawn = savedPosition && !this.map.isBlockedAABB(
       savedPosition.x, savedPosition.y, 9, 7
     ) ? savedPosition : { x: 35.5 * TILE_SIZE, y: 30.5 * TILE_SIZE };
-    this.player = new Player(spawn.x, spawn.y);
+    this.player = new Player(spawn.x, spawn.y, { profile: this.savedState.player });
     this.camera = new Camera(this.viewportWidth, this.viewportHeight);
     const projectedSpawn = this.map.projection.worldToScreen(
       this.player.x, this.player.y, this._elevationAt(this.player.x, this.player.y)
@@ -253,8 +253,10 @@ export class OpenWorldGame {
 
   _snapshot() {
     return {
+      ...this.savedState,
       region: this.map.region.id,
       position: { x: this.player.x, y: this.player.y },
+      player: this.player.profile,
       positions: this.exploration.positions,
       inventory: this.exploration.inventory,
       gathered: this.exploration.gathered,

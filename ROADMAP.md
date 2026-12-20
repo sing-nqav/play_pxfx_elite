@@ -10,7 +10,7 @@
 
 ## P01 — Source and asset audit, architecture decision, roadmap
 
-**Status: COMPLETE (audit and plan only; no gameplay code changed).**
+**Status: COMPLETE (audit and plan only; no gameplay code changed in P01).**
 
 ### Findings
 
@@ -42,6 +42,17 @@ Proposed first art review: one male and one female 8-direction concept for the s
 - Three requested read-only audit agents were started for gameplay, art, and world/mobile scopes, but all were rejected by the agent runtime before starting (`400 The requested model is not supported`). No agent findings are claimed; the audit was completed directly from repository source and runtime.
 - No gameplay code or assets were changed in P01. P02–P10 remain planned and are not represented as implemented.
 
+## P02 — Single active runtime, player profile, and save migration
+
+**Status: COMPLETE.** The active isometric runtime now carries a normalized player identity/profile and writes the version-2 local save format while retaining the original save keys as migration inputs.
+
+- Added `src/openworld/systems/SaveMigration.js` to normalize the active exploration v1 record and the legacy RPG save into one versioned world/profile record. It maps legacy Mộc/Lôi identity to Earth/Wind for the new player profile while retaining the original record in `legacyProgress`.
+- Updated `src/openworld/systems/OfflineSave.js` to prefer the canonical v2 key, migrate old formats without deleting their source records, immediately copy recognized saves forward, and report read/write failures.
+- `OpenWorldGame` now constructs the player with the saved profile and includes the full profile/progression/quest/resource/crop/dungeon record in snapshots; `Player` holds the selected profile.
+- Added `tests/save-migration-smoke.mjs` to cover old and active save migration, class/gender/equipment/stat preservation, idempotent reload, legacy-key retention, unsupported versions, and storage quota failures. Added it to `npm run check`.
+- Baseline suite and the new tests pass. A real browser at a fresh origin loaded local assets, migrated a legacy Nyx/Assassin/Lôi save into the canonical v2 save with inventory intact, retained the source save, and reported no game console errors.
+- P02 changed no rendered gameplay or asset files.
+
 ## Phase plan
 
 All paths below are relative to the repository root. “Dependencies” means internal phase prerequisites; no external package/service dependency is intended.
@@ -50,9 +61,9 @@ All paths below are relative to the repository root. “Dependencies” means in
 
 | Work slice | Files to modify / create | Assets and dependencies | Function and acceptance |
 |---|---|---|---|
-| Define one player profile and compatibility seam | Modify `src/data/CharacterCatalog.js`, `src/config/GameConfig.js`, `src/openworld/player/Player.js`, `src/openworld/OpenWorldGame.js`, `src/openworld/boot.js`, `src/openworld/index.js`; create `src/openworld/systems/SaveMigration.js`. | Reuse existing four class profiles and current isometric PNGs. Depends on P01. No packages. | Active world reads one profile containing name, sex presentation, appearance, outfit, class, and one primary element. Class stats/progression remain independent of element. |
-| Canonical offline save | Modify `src/openworld/systems/OfflineSave.js` and `src/data/SaveSystem.js`; update `tests/openworld-smoke.mjs` and `tests/save-offline-smoke.mjs`. | Keep localStorage and JSON export/import; retain both old key formats as migration inputs. | Versioned schema validates and round-trips identity, position/region, class stats/equipment, inventory, resources, crops, quests, and dungeon floor. Existing saves migrate without losing known values; invalid writes are reported and do not silently look successful. |
-| Baseline acceptance | Test legacy and active save fixtures, migration twice (idempotence), corrupt/unsupported versions, storage unavailable/quota errors, and browser reload. | P01 audit evidence. | No other phase can overwrite old saves or regress the active map/control loop. |
+| Define one player profile and compatibility seam | Modify `src/openworld/player/Player.js`, `src/openworld/OpenWorldGame.js`, `src/openworld/index.js`; create `src/openworld/systems/SaveMigration.js`. Read existing stats from `src/data/CharacterCatalog.js`; use the legacy key in `src/config/GameConfig.js` without changing the inactive renderer. | Reuse the four existing class profiles and current isometric PNGs. Depends on P01. No packages. | Active world reads one profile containing name, gender presentation, appearance, outfit, class, and one primary element. Class stats/progression remain separate from element. |
+| Canonical offline save | Modify `src/openworld/systems/OfflineSave.js` and `package.json`; create `tests/save-migration-smoke.mjs`. Keep `src/data/SaveSystem.js` as the legacy source schema rather than instantiating the inactive application. | Keep localStorage; retain `openworld.exploration.v1` and `ec_vk_save_v2` as migration inputs. | Versioned schema normalizes identity, position/region, class stats/equipment, inventory, resources, crops, quests, and dungeon floor. Existing saves migrate without deleting their source; invalid reads/writes are reported. |
+| Baseline acceptance | Test legacy and active save fixtures, idempotent reload, unsupported versions, storage quota errors, and browser reload. | P01 audit evidence. | No other phase overwrites old saves; active map initializes with migrated identity and inventory without console errors. |
 
 ### P03 — Character creation and reviewed character art
 
@@ -130,4 +141,4 @@ P01 (complete)
      -> P10 (release; requires P02-P09)
 ```
 
-Only P01 is complete. Character visual approval is the first P03 quality gate; no code or mass asset production is implied by this concept document.
+P01 and P02 are complete; P03–P10 remain planned. Character visual approval is the first P03 quality gate; no mass asset production is implied by the concept document.

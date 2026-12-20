@@ -3,8 +3,9 @@
 ## Current Upgrade Progress
 
 - **P01 — source/asset audit and roadmap:** complete. See `ROADMAP.md` for verified architecture, asset and gameplay status, the proposed character-art direction, phase dependencies, file plans, and acceptance criteria.
-- **P02–P10:** planned, not implemented in this task update.
-- P01 changed documentation only; the active runtime and asset set were not modified.
+- **P02 — player-profile/save migration foundation:** complete. Active runtime now migrates both old save formats into a versioned offline profile, preserving known class, inventory, equipment, and progression data; see `ROADMAP.md`.
+- **P03–P10:** planned, not implemented yet.
+- P01 changed documentation only. P02 changed save/profile integration and tests; no assets or rendered gameplay changed.
 - Three requested audit agents could not start because the agent runtime rejected the requested model. The P01 audit was completed directly; no agent review is claimed.
 
 ## Completed Tasks
