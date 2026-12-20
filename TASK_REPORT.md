@@ -7,6 +7,7 @@
 - **P03–P10:** planned, not implemented yet.
 - P01 changed documentation only. P02 changed save/profile integration and tests; no assets or rendered gameplay changed.
 - Three requested audit agents could not start because the agent runtime rejected the requested model. The P01 audit was completed directly; no agent review is claimed.
+- **Agent recovery:** all three audit roles were subsequently reinitialized successfully as independent read-only agents. Their gameplay, character-art, and mobile/world findings are reflected in `ROADMAP.md`; no implementation decisions are inferred solely from failed or unverified agent attempts.
 
 ## Completed Tasks
 

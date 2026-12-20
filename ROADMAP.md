@@ -42,6 +42,16 @@ Proposed first art review: one male and one female 8-direction concept for the s
 - Three requested read-only audit agents were started for gameplay, art, and world/mobile scopes, but all were rejected by the agent runtime before starting (`400 The requested model is not supported`). No agent findings are claimed; the audit was completed directly from repository source and runtime.
 - No gameplay code or assets were changed in P01. P02–P10 remain planned and are not represented as implemented.
 
+### Agent recovery audit
+
+The first P01 audit attempt launched three specialized read-only agents, but the agent runtime rejected the requested model before all three started. They were not counted as audit evidence.
+
+The three roles were reinitialized as independent general-purpose read-only agents and all completed:
+
+1. **Gameplay audit:** confirmed the active isometric runtime and the separate inactive legacy renderer; identified the existing combat/crafting/fishing/quest/dungeon rules as reusable adaptation inputs, not runtime behavior.
+2. **Character-art audit:** confirmed the active 32×40 player sheet and 32×160 static NPC sheets are limited in detail; identified the top-down/legacy sheets as references rather than compatible drop-in art. Confirmed the need for a reviewed 48×64/foot-pivot character prototype before roster production.
+3. **World/mobile audit:** confirmed the active D-pad and context-action UI, the lack of active joystick/multitouch combat controls, the 72×48 region model, and the NPC/wildlife/save gaps. This run also confirmed that the legacy touch test suite does not test active `src/openworld/core/Input.js`.
+
 ## P02 — Single active runtime, player profile, and save migration
 
 **Status: COMPLETE.** The active isometric runtime now carries a normalized player identity/profile and writes the version-2 local save format while retaining the original save keys as migration inputs.
