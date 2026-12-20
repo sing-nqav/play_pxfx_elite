@@ -68,6 +68,13 @@ for (const surface of ['stone', 'farm_soil', 'crop_rows', 'shore', 'water', 'bri
 assert.ok(game.map.buildings.length >= 3, 'village contains service and residential buildings');
 assert.ok(game.map.staticObjects.some((object) => object.kind === 'mine_entrance'));
 assert.ok(game.map.elevations.some((elevation) => elevation > 0), 'village mine has an elevated ridge');
+assert.ok(game.map.zones.some((zone) => zone.id === 'farm'));
+assert.ok(game.map.zones.some((zone) => zone.id === 'lake'));
+assert.ok(game.map.zones.some((zone) => zone.id === 'mining-ridge'));
+assert.ok(game.map.farmPlots.length >= 12, 'village has interactive farm plots');
+assert.ok(game.map.fishingSpots.length >= 1, 'village has a real fishing spot');
+assert.ok(game.map.portals.some((portal) => portal.targetRegion === 'caves'),
+  'village mine entrance is connected to the cave region');
 const rampPoint = { x: 59.5 * game.map.tileSize, y: 13.5 * game.map.tileSize };
 const raisedRampPoint = { x: 60.5 * game.map.tileSize, y: 13.5 * game.map.tileSize };
 assert.equal(game.map.surfaceAt(60, 13), 'ramp_grass');
@@ -145,9 +152,39 @@ assert.ok(resource, 'region has gatherable resources');
 const harvestedId = resource.id;
 game.player.x = resource.x;
 game.player.y = resource.y;
-assert.equal(game.gather(), true, 'nearby resources can be harvested');
+for (let attempt = 0; attempt < 6 && resource.remaining > 0; attempt++) {
+  assert.equal(game.gather(), true, 'nearby resources accept harvest hits');
+}
 assert.equal(resource.remaining, 0);
 assert.equal(game.exploration.gathered, 1);
+
+const farmPlot = game.map.farmPlots[0];
+game.player.x = farmPlot.x;
+game.player.y = farmPlot.y;
+assert.equal(game.interact(), true, 'farm plots accept planting');
+assert.equal(farmPlot.stage, 1);
+assert.equal(game.interact(), true, 'planted crops accept watering');
+assert.equal(farmPlot.watered, true);
+for (let i = 0; i < 40; i++) game.farmingSystem.update(1);
+assert.equal(farmPlot.stage, 3, 'watered crops advance through growth stages');
+assert.equal(game.interact(), true, 'mature crops can be harvested');
+assert.equal(farmPlot.stage, 0);
+
+const fishingSpot = game.map.fishingSpots[0];
+game.player.x = fishingSpot.x;
+game.player.y = fishingSpot.y;
+assert.equal(game.interact(), true, 'a real lake fishing spot starts fishing');
+assert.equal(game.fishingSystem.active, true);
+game.fishingSystem.position = 0.5;
+assert.equal(game.interact(), true, 'the fishing minigame can reel in');
+assert.equal(game.exploration.inventory.fish, 1);
+
+const domestic = game.animals.find((animal) => animal.kind === 'goat');
+assert.ok(domestic, 'village contains domestic goat wildlife');
+const npcBefore = { x: resident.x, y: resident.y };
+resident.timer = 0;
+resident.update(0.1, game.player, game.map);
+assert.ok(Number.isFinite(resident.x) && Number.isFinite(resident.y), 'NPC behavior remains in valid coordinates');
 
 const eastGate = game.map.portals.find((portal) => portal.targetRegion === 'grassland');
 assert.ok(eastGate);
@@ -192,7 +229,7 @@ assert.ok(game.camera.offsetX > previousPan.x && game.camera.offsetY < previousP
 game.dispose();
 const restored = new OpenWorldGame({ seed: 12345, storage, assets: runtimeAssets });
 assert.equal(restored.exploration.gathered, 1, 'offline save restores exploration progress');
-assert.equal(Object.values(restored.exploration.inventory).reduce((sum, value) => sum + value, 0), 1);
+assert.ok(Object.values(restored.exploration.inventory).reduce((sum, value) => sum + value, 0) >= 1);
 assert.equal(restored.map.region.id, 'village');
 assert.equal(restored.resources.find((item) => item.id === harvestedId).remaining, 0, 'harvested resources stay depleted after reload');
 restored.dispose();

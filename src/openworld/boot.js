@@ -199,8 +199,11 @@ function bindTouchControls(game) {
 
 function updateHud(game) {
   const tileSize = game.map.tileSize;
-  zoneName.textContent = game.map.region.name;
-  coordinates.textContent = `${Math.floor(game.player.x / tileSize)}, ${Math.floor(game.player.y / tileSize)}`;
+  const tx = Math.floor(game.player.x / tileSize);
+  const ty = Math.floor(game.player.y / tileSize);
+  const zone = game.map.getZoneAt?.(tx, ty);
+  zoneName.textContent = zone?.name || game.map.region.name;
+  coordinates.textContent = `${tx}, ${ty}`;
   const prompt = game.getPrompt();
   interactionHint.hidden = !prompt;
   document.querySelector('#interaction-label').textContent = prompt.replace(/^[EF] · /, '');

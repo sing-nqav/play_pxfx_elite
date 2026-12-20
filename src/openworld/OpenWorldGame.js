@@ -10,6 +10,9 @@ import { NPC } from './npc/NPC.js';
 import { Wildlife } from './animals/Wildlife.js';
 import { InteractionSystem } from './systems/InteractionSystem.js';
 import { OfflineSave } from './systems/OfflineSave.js';
+import { ResourceSystem } from './systems/ResourceSystem.js';
+import { FarmingSystem } from './systems/FarmingSystem.js';
+import { FishingSystem } from './systems/FishingSystem.js';
 import { Overlay } from './ui/Overlay.js';
 
 const STORAGE_REGION = new Map(REGIONS.map((region, index) => [region.id, index]));
@@ -22,7 +25,8 @@ export class OpenWorldGame {
     seed = 1640531527,
     storage,
     playerAssetId = 'player.obliqueWayfarer',
-    animalAssetId = 'animal.obliqueWildlife'
+    animalAssetId = 'animal.obliqueWildlife',
+    domesticAssetId = 'animal.obliqueDomestic'
   } = {}) {
     this.canvas = canvas;
     this.assets = new AssetAdapter(assets);
@@ -30,6 +34,7 @@ export class OpenWorldGame {
     this.seed = seed;
     this.playerAssetId = playerAssetId;
     this.animalAssetId = animalAssetId;
+    this.domesticAssetId = domesticAssetId;
     this.viewportWidth = canvas?.width || 640;
     this.viewportHeight = canvas?.height || 360;
     this.input = new Input();
@@ -59,6 +64,9 @@ export class OpenWorldGame {
     );
     this.overlay = new Overlay();
     this.interactions = new InteractionSystem(this);
+    this.resourceSystem = new ResourceSystem(this);
+    this.farmingSystem = new FarmingSystem(this);
+    this.fishingSystem = new FishingSystem(this);
     this.message = '';
     this.messageTime = 0;
     this.exploration = {
@@ -72,6 +80,7 @@ export class OpenWorldGame {
     for (const [regionId, tiles] of Object.entries(this.savedState?.seen ?? {})) {
       this.exploration.seen.set(regionId, new Set(tiles));
     }
+    this._restoreLifecycleState();
     this.exploration.visitedRegions.add(this.map.region.id);
     this._applyHarvested();
     this._markCurrentTile();
@@ -136,7 +145,11 @@ export class OpenWorldGame {
     }
     const running = this.input.keys.has('ShiftLeft') || this.input.keys.has('ShiftRight');
     this.player.update(delta, this.input.movement(), this.map, this.map.projection, running);
+    for (const npc of this.npcs) npc.update(delta, this.player, this.map);
     for (const animal of this.animals) animal.update(delta, this.player, this.map);
+    this.resourceSystem.update(delta);
+    this.farmingSystem.update(delta);
+    this.fishingSystem.update(delta);
     const playerScreen = this.map.projection.worldToScreen(
       this.player.x, this.player.y, this._elevationAt(this.player.x, this.player.y)
     );
@@ -217,6 +230,17 @@ export class OpenWorldGame {
   }
 
   getPrompt() {
+    if (this.fishingSystem?.active) return 'E · Reel in';
+    const fishingSpot = this.fishingSystem?.nearest(32);
+    if (fishingSpot) return 'E · Fish';
+    const farmPlot = this.farmingSystem?.nearest(32);
+    if (farmPlot) return farmPlot.stage === 0
+      ? 'E · Plant Hearthroot'
+      : farmPlot.stage === 1 && !farmPlot.watered
+        ? 'E · Water crop'
+        : farmPlot.stage >= 3
+          ? 'E · Harvest crop'
+          : 'E · Check crop';
     const portal = this.interactions.nearest(this.map.portals, 42);
     if (portal) return `E · ${portal.label}`;
     if (this.interactions.nearest(this.npcs, 42)) return 'E · Talk';
@@ -254,6 +278,25 @@ export class OpenWorldGame {
     }
   }
 
+  _restoreLifecycleState() {
+    for (const resource of this.resources) {
+      const state = this.savedState?.resources?.[resource.id];
+      if (state) {
+        resource.remaining = state.remaining;
+        resource.hp = state.hp;
+        resource.regrowTimer = state.regrowTimer;
+      }
+      this.resourceSystem.restore(resource);
+    }
+    for (const plot of this.map.farmPlots) {
+      const state = this.savedState?.crops?.[plot.id];
+      if (!state) continue;
+      plot.stage = state.stage;
+      plot.watered = state.watered;
+      plot.timer = state.timer;
+    }
+  }
+
   _markCurrentTile() {
     const regionId = this.map.region.id;
     if (!this.exploration.seen.has(regionId)) this.exploration.seen.set(regionId, new Set());
@@ -276,7 +319,17 @@ export class OpenWorldGame {
       gathered: this.exploration.gathered,
       harvested: [...this.exploration.harvested],
       visitedRegions: [...this.exploration.visitedRegions],
-      seen: Object.fromEntries([...this.exploration.seen].map(([id, tiles]) => [id, [...tiles].slice(-1500)]))
+      seen: Object.fromEntries([...this.exploration.seen].map(([id, tiles]) => [id, [...tiles].slice(-1500)])),
+      resources: Object.fromEntries(this.resources.map((resource) => [resource.id, {
+        remaining: resource.remaining,
+        hp: resource.hp,
+        regrowTimer: resource.regrowTimer
+      }])),
+      crops: Object.fromEntries(this.map.farmPlots.map((plot) => [plot.id, {
+        stage: plot.stage,
+        watered: plot.watered,
+        timer: plot.timer
+      }]))
     };
   }
 
@@ -326,7 +379,8 @@ export class OpenWorldGame {
 
   _drawNpc(ctx, npc) {
     this.tileRenderer.drawCharacter(
-      ctx, npc.assetId, 'idle', 'down', 0, npc.x, npc.y,
+      ctx, npc.assetId, npc.moving ? 'walk' : 'idle',
+      npc.direction, npc.animationTime, npc.x, npc.y,
       this._elevationAt(npc.x, npc.y)
     );
   }
@@ -337,13 +391,15 @@ export class OpenWorldGame {
       ? animal.vx < 0 ? 'left' : 'right'
       : animal.vy < 0 ? 'up' : 'down';
     const animation = `${moving ? 'walk' : 'idle'}_${animal.kind}`;
+    const domestic = ['goat', 'sheep'].includes(animal.kind);
+    const assetId = domestic ? this.domesticAssetId : this.animalAssetId;
     const point = this.map.projection.worldToScreen(
       animal.x, animal.y, this._elevationAt(animal.x, animal.y)
     );
     if (!this.assets.draw(
-      ctx, this.animalAssetId, animation, direction,
-      animal.animationTime, point.x - 16, point.y - 32, 32, 32
-    )) throw new Error(`Missing oblique wildlife animation: ${this.animalAssetId}/${animation}_${direction}.`);
+      ctx, assetId, animation, direction,
+      animal.animationTime, point.x - 24, point.y - 44, 48, 48
+    )) throw new Error(`Missing oblique animal animation: ${assetId}/${animation}_${direction}.`);
   }
 
   _drawResource(ctx, resource) {
@@ -389,6 +445,19 @@ export class OpenWorldGame {
           const frames = wildlife.metadata.animations?.[`${animation}_${species}_${direction}`]?.frames;
           if (!Array.isArray(frames) || !frames.length) {
             throw new Error(`Oblique wildlife sheet is missing ${animation}_${species}_${direction} frames.`);
+          }
+        }
+
+        const domestic = this.assets.get(this.domesticAssetId);
+        if (!domestic) throw new Error(`Required domestic animal spritesheet is unavailable: ${this.domesticAssetId}.`);
+        for (const species of ['goat', 'sheep']) {
+          for (const direction of ['down', 'left', 'right', 'up']) {
+            for (const animation of ['idle', 'walk']) {
+              const frames = domestic.metadata.animations?.[`${animation}_${species}_${direction}`]?.frames;
+              if (!Array.isArray(frames) || !frames.length) {
+                throw new Error(`Domestic animal sheet is missing ${animation}_${species}_${direction} frames.`);
+              }
+            }
           }
         }
       }

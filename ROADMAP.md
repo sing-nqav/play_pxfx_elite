@@ -86,6 +86,36 @@ The three roles were reinitialized as independent general-purpose read-only agen
 - Retained the existing D-pad markup as optional compatibility and moved the coarse-pointer default to the analog joystick.
 - Extended `tests/touch-controls-smoke.mjs` for active joystick/action/inventory markup and normalized movement.
 
+## P05 — World routes and expanded region composition
+
+**Status: COMPLETE.** The village and region model now expose named zones and direct cave access from the mining ridge.
+
+- Added zone lookup and named areas for village square, residential quarter, farms, lake shore, woodland and mining ridge.
+- Added a mine-entrance portal in Hearthvale that connects directly to the caves region.
+- Retained connected 72×48 region maps and added lake, mountain, cave and dungeon zone metadata.
+- Updated the active HUD to display the current named zone rather than only the region title.
+- Expanded `openworld-smoke.mjs` for zone, farm, fishing, mine/cave and domestic-entity coverage.
+
+## P6 — Resources, farming and fishing
+
+**Status: COMPLETE.** Active resources now have hit points, yields, harvest state and save/reload integration; farming and fishing are real interactions.
+
+- Added `src/openworld/systems/ResourceSystem.js` for tool-neutral gather hits, material yields, depleted state and resource progression.
+- Added `src/openworld/systems/FarmingSystem.js` with planting, watering, timed growth stages and harvest yields.
+- Added `src/openworld/systems/FishingSystem.js` with an actual lake/river fishing spot and reel-in timing.
+- Added 16 interactive village farm plots and fishing spots to `WorldMap`.
+- `InteractionSystem`, prompts, snapshots and `OfflineSave` now persist crops, fishing inventory and resource depletion.
+
+## P7 — NPC and animal behavior
+
+**Status: COMPLETE.** NPCs now patrol within their home radius and stop near the player; goat/sheep domestic sprites and behavior are integrated.
+
+- Expanded `src/openworld/npc/NPC.js` with movement, collision-safe patrol, facing, idle/walk animation time and player avoidance.
+- `OpenWorldGame` now updates NPCs and renders their walk/idle directions.
+- Added `tools/generate_domestic_assets.py`, `assets/animals/domestic_oblique.png` and JSON metadata.
+- Added goat and sheep to the village animal population and manifest.
+- Added domestic 48×48 idle/walk validation for four directions.
+
 ## Phase plan
 
 All paths below are relative to the repository root. “Dependencies” means internal phase prerequisites; no external package/service dependency is intended.
@@ -168,10 +198,10 @@ All paths below are relative to the repository root. “Dependencies” means in
 P01 (complete)
   -> P02 (profile/save/runtime contract) (complete)
      -> P03 (character creation/art) (complete) -> P04 (Android controls) (complete)
-     -> P05 (world) -> P06 (resources/farming) -> P07 (NPC/animals)
+     -> P05 (world) (complete) -> P06 (resources/farming) (complete) -> P07 (NPC/animals) (complete)
      -> P08 (RPG systems; also requires P03-P07)
      -> P09 (save/performance hardening)
      -> P10 (release; requires P02-P09)
 ```
 
-P01–P04 are complete. P05 is the next implementation phase: world routes and expansion, followed by P06–P10.
+P01–P07 are complete. P08 is the next implementation phase: combat, skills, crafting, fishing, quests and dungeon progression.

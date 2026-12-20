@@ -73,6 +73,13 @@
       "license": "project-generated"
     },
     {
+      "id": "animal.obliqueDomestic",
+      "src": "./assets/animals/domestic_oblique.png",
+      "metadata": "./assets/animals/domestic_oblique.json",
+      "kind": "animal",
+      "license": "project-generated"
+    },
+    {
       "id": "building.village",
       "src": "./assets/buildings/isometric_village_buildings.png",
       "metadata": "./assets/buildings/isometric_village_buildings.json",
@@ -143,6 +150,11 @@
         "hare": { "down": 0, "left": 1, "right": 2, "up": 3 },
         "deer": { "down": 4, "left": 5, "right": 6, "up": 7 }
       }
+    },
+    "domesticAnimals": {
+      "species": ["goat", "sheep"],
+      "idle": "idle_{species}_{direction}",
+      "walk": "walk_{species}_{direction}"
     },
     "props": {
       "trees": ["oak", "pine", "young_tree"],

@@ -108,6 +108,18 @@ for (const npcId of ['npc.elder_sol', 'npc.smith_vulcan', 'npc.fisher_kai']) {
   for (const direction of ['down', 'left', 'right', 'up']) {
     assert.ok(animations[`idle_${direction}`]?.frames?.length, `${npcId} idle animation is missing ${direction}.`);
   }
+
+  const domestic = metadataById.get('animal.obliqueDomestic');
+  assert.ok(domestic?.frameWidth === 48 && domestic?.frameHeight === 48,
+    'Domestic animal sprites must use 48x48 frames.');
+  for (const species of ['goat', 'sheep']) {
+    for (const direction of ['down', 'left', 'right', 'up']) {
+      for (const animation of ['idle', 'walk']) {
+        assert.ok(domestic.animations?.[`${animation}_${species}_${direction}`]?.frames?.length,
+          `Domestic animal is missing ${animation}_${species}_${direction}.`);
+      }
+    }
+  }
 }
 
 console.log(`[validate-openworld-assets] Validated ${manifest.assets.length} open-world assets and animation references.`);

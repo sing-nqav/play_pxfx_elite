@@ -6,7 +6,10 @@
 - **P02 — player-profile/save migration foundation:** complete. Active runtime now migrates both old save formats into a versioned offline profile, preserving known class, inventory, equipment, and progression data; see `ROADMAP.md`.
 - **P03 — character creation and character atlas:** complete. Added name/gender/presentation/outfit/element/class creation and eight 48×64 male/female elemental sheets with 8-direction/action metadata.
 - **P04 — Android controls and responsive HUD:** complete. Added analog joystick, touch action dock, inventory panel and normalized pointer movement.
-- **P05–P10:** planned, not implemented yet.
+- **P05 — World routes and zones:** complete. Added named zones and a village mine portal to the cave region.
+- **P06 — Resources, farming and fishing:** complete. Added hit-based resources, planted crops, growth stages, harvest and fishing interactions.
+- **P07 — NPC and animal behavior:** complete. Added patrol NPC movement and local goat/sheep animal assets/behavior.
+- **P08–P10:** planned, not implemented yet.
 - P01 changed documentation only. P02 changed save/profile integration and tests; no assets or rendered gameplay changed.
 - Three requested audit agents could not start because the agent runtime rejected the requested model. The P01 audit was completed directly; no agent review is claimed.
 - **Agent recovery:** all three audit roles were subsequently reinitialized successfully as independent read-only agents. Their gameplay, character-art, and mobile/world findings are reflected in `ROADMAP.md`; no implementation decisions are inferred solely from failed or unverified agent attempts.

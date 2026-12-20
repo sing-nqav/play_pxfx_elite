@@ -31,6 +31,9 @@ export class WorldMap {
     this.portals = [];
     this.buildings = [];
     this.staticObjects = [];
+    this.zones = [];
+    this.farmPlots = [];
+    this.fishingSpots = [];
     this._generate();
   }
 
@@ -81,6 +84,12 @@ export class WorldMap {
     return this.projection.visibleTileRange(camera, margin);
   }
 
+  getZoneAt(tx, ty) {
+    return this.zones.find((zone) =>
+      tx >= zone.x0 && tx <= zone.x1 && ty >= zone.y0 && ty <= zone.y1
+    ) ?? null;
+  }
+
   _generate() {
     const rng = seededRandom(this.seed);
     for (let y = 0; y < this.rows; y++) {
@@ -96,11 +105,71 @@ export class WorldMap {
     if (this.region.id === 'village') this._buildVillage();
     else this._buildRegion(rng);
 
+    this._buildZones();
+
     if (this.regionIndex > 0) this._addPortal(5, 24, this.regionIndex - 1, 66, 24, 'west');
     if (this.regionIndex < REGIONS.length - 1) this._addPortal(66, 24, this.regionIndex + 1, 5, 24, 'east');
     this._addResources(rng);
     this._addResidents(rng);
     this._addWildlife(rng);
+  }
+
+  _buildZones() {
+    const id = this.region.id;
+    if (id === 'village') {
+      this.zones = [
+        { id: 'village-square', name: 'Central Village Square', x0: 27, y0: 18, x1: 43, y1: 31 },
+        { id: 'residential', name: 'Residential Quarter', x0: 17, y0: 6, x1: 38, y1: 17 },
+        { id: 'farm', name: 'Hearthvale Farms', x0: 46, y0: 6, x1: 64, y1: 21 },
+        { id: 'lake', name: 'Blueglass Fishing Shore', x0: 43, y0: 31, x1: 63, y1: 43 },
+        { id: 'forest', name: 'Hearthvale Woodland', x0: 3, y0: 3, x1: 26, y1: 42 },
+        { id: 'mining-ridge', name: 'Crownstone Mining Ridge', x0: 56, y0: 4, x1: 68, y1: 17 }
+      ];
+      for (let y = 8; y <= 17; y += 3) {
+        for (let x = 48; x <= 60; x += 4) {
+          this.farmPlots.push({
+            id: `farm-${x}-${y}`, x: (x + 0.5) * TILE_SIZE, y: (y + 0.5) * TILE_SIZE,
+            radius: 20, stage: 0, watered: false, timer: 0
+          });
+        }
+      }
+      this.fishingSpots.push({
+        id: 'village-fishing', x: 53 * TILE_SIZE, y: 33 * TILE_SIZE,
+        radius: 25, kind: 'lake'
+      });
+    } else if (id === 'forest') {
+      this.zones = [
+        { id: 'deep-forest', name: 'Whispering Deepwood', x0: 3, y0: 3, x1: 68, y1: 44 }
+      ];
+    } else if (id === 'lake-river') {
+      this.zones = [
+        { id: 'river', name: 'Blueglass River', x0: 29, y0: 3, x1: 40, y1: 44 },
+        { id: 'lake-shore', name: 'Lake Shore', x0: 3, y0: 3, x1: 28, y1: 44 }
+      ];
+      for (let y = 12; y < 38; y += 8) {
+        this.fishingSpots.push({
+          id: `river-fishing-${y}`, x: 42 * TILE_SIZE, y: y * TILE_SIZE,
+          radius: 24, kind: 'river'
+        });
+      }
+    } else if (id === 'mountains') {
+      this.zones = [
+        { id: 'high-ridge', name: 'Crownstone High Ridge', x0: 48, y0: 4, x1: 68, y1: 20 },
+        { id: 'mountain-pass', name: 'Old Mountain Pass', x0: 3, y0: 3, x1: 47, y1: 44 }
+      ];
+    } else if (id === 'caves') {
+      this.zones = [
+        { id: 'echo-chamber', name: 'Echoing Cave Chambers', x0: 3, y0: 3, x1: 68, y1: 44 }
+      ];
+    } else if (id === 'dungeon') {
+      this.zones = [
+        { id: 'dungeon-entry', name: 'Old Dungeon — Floor I', x0: 3, y0: 3, x1: 68, y1: 44 }
+      ];
+    } else {
+      this.zones = [
+        { id: 'grassland', name: 'Sunmeadow Grassland', x0: 3, y0: 3, x1: 68, y1: 44 }
+      ];
+    }
   }
 
   _baseSurface() {
@@ -199,6 +268,7 @@ export class WorldMap {
     this._addObject('mine_entrance', 64, 10, { elevation: 1 });
     this._addObject('ore_rock', 60, 8, { blocks: true, elevation: 1 });
     this._addObject('crystal_ore', 66, 12, { blocks: true, elevation: 1 });
+    this._addPortal(64, 10, 5, 35, 24, 'mine');
 
     for (const [x, y, kind] of [
       [7, 10, 'oak'], [11, 12, 'pine'], [14, 16, 'young_tree'],
@@ -309,7 +379,10 @@ export class WorldMap {
     if (this.region.id === 'village') {
       villageSites.forEach(([x, y, kind], i) => this.resources.push({
         id: `${this.region.id}-resource-${i}`, kind,
-        ...point(x, y), radius: 20, remaining: 1
+        ...point(x, y), radius: 20, remaining: 1,
+        hp: kind === 'ore' ? 3 : kind === 'tree' ? 3 : 2,
+        maxHp: kind === 'ore' ? 3 : kind === 'tree' ? 3 : 2,
+        regrowTimer: 90
       }));
       return;
     }
@@ -325,7 +398,10 @@ export class WorldMap {
         x: at.x,
         y: at.y,
         radius: 20,
-        remaining: 1
+        remaining: 1,
+        hp: names[i % names.length] === 'tree' ? 3 : 2,
+        maxHp: names[i % names.length] === 'tree' ? 3 : 2,
+        regrowTimer: 90
       });
     }
   }
@@ -355,11 +431,14 @@ export class WorldMap {
   }
 
   _addWildlife(rng) {
-    for (let i = 0; i < 5; i++) {
+    const count = this.region.id === 'village' ? 7 : 5;
+    for (let i = 0; i < count; i++) {
       const at = this._randomOpenPoint(rng, 8, 63, 8, 40);
+      let kind = i % 2 ? 'hare' : 'deer';
+      if (this.region.id === 'village' && i >= 5) kind = i === 5 ? 'goat' : 'sheep';
       this.animals.push({
         id: `${this.region.id}-wildlife-${i}`,
-        kind: i % 2 ? 'hare' : 'deer',
+        kind,
         x: at.x,
         y: at.y,
         homeX: at.x,

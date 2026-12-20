@@ -14,11 +14,53 @@ export class NPC extends WorldEntity {
   constructor(data) {
     super(data);
     Object.assign(this, data);
+    this.homeX = data.x;
+    this.homeY = data.y;
+    this.vx = 0;
+    this.vy = 0;
+    this.timer = data.timer ?? 1.2;
+    this.direction = 'down';
+    this.animationTime = 0;
+    this.moving = false;
   }
   speak(regionId) {
     const lines = DIALOGUE[regionId] ?? DIALOGUE.forest;
     const line = lines[this.dialogueIndex % lines.length];
     this.dialogueIndex++;
     return `${this.name}: ${line}`;
+  }
+
+  update(dt, player, world) {
+    this.timer -= dt;
+    if (this.timer <= 0) {
+      this.timer = 2.5 + ((this.id.length * 17 + Math.floor(this.x)) % 40) / 10;
+      const angle = ((this.x * 13 + this.y * 19 + this.id.length * 31) % 628) / 100;
+      this.vx = Math.cos(angle) * 8;
+      this.vy = Math.sin(angle) * 8;
+    }
+    const playerDistance = Math.hypot(this.x - player.x, this.y - player.y);
+    if (playerDistance < 64) {
+      this.vx = 0;
+      this.vy = 0;
+    }
+    const nx = this.x + this.vx * dt;
+    const ny = this.y + this.vy * dt;
+    if (!world.isBlockedAABB(nx, ny, 8, 7) &&
+        Math.hypot(nx - this.homeX, ny - this.homeY) < 72) {
+      this.x = nx;
+      this.y = ny;
+      this.moving = Math.hypot(this.vx, this.vy) > 1;
+    } else {
+      this.vx = 0;
+      this.vy = 0;
+      this.moving = false;
+    }
+    if (this.moving) {
+      if (Math.abs(this.vx) > Math.abs(this.vy)) this.direction = this.vx < 0 ? 'left' : 'right';
+      else this.direction = this.vy < 0 ? 'up' : 'down';
+      this.animationTime += dt * 5;
+    } else {
+      this.animationTime += dt;
+    }
   }
 }

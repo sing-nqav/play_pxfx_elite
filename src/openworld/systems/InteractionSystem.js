@@ -21,6 +21,20 @@ export class InteractionSystem {
 
   interact() {
     const game = this.game;
+    if (game.fishingSystem.active) {
+      game.fishingSystem.interact();
+      return true;
+    }
+    const fishingSpot = game.fishingSystem.nearest(32);
+    if (fishingSpot) {
+      game.fishingSystem.interact();
+      return true;
+    }
+    const farmPlot = game.farmingSystem.nearest(32);
+    if (farmPlot) {
+      game.farmingSystem.interact(farmPlot);
+      return true;
+    }
     const portal = this.nearest(game.map.portals, 42);
     if (portal) return game.changeRegion(portal);
 
@@ -43,13 +57,6 @@ export class InteractionSystem {
     const game = this.game;
     const resource = this.nearest(game.resources.filter((item) => item.remaining > 0), 42);
     if (!resource) return false;
-    resource.remaining = 0;
-    game.exploration.gathered++;
-    const itemName = resource.kind.replace('-', ' ');
-    game.exploration.harvested.add(resource.id);
-    game.exploration.inventory[itemName] = (game.exploration.inventory[itemName] ?? 0) + 1;
-    game.showMessage(`Gathered ${itemName}.`, 3);
-    game.saveSystem.markDirty();
-    return true;
+    return game.resourceSystem.harvest(resource);
   }
 }
