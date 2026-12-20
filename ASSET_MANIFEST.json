@@ -26,6 +26,9 @@
     { "id": "background.metal.near", "src": "./assets/backgrounds/background_metal_near.png", "metadata": "./assets/backgrounds/background_metal_near.json", "license": "project-generated" },
     { "id": "props.resources", "src": "./assets/props/resources_sheet.png", "metadata": "./assets/props/resources_sheet.json", "license": "project-generated" },
     { "id": "props.gates", "src": "./assets/props/gates_sheet.png", "metadata": "./assets/props/gates_sheet.json", "license": "project-generated" },
-    { "id": "ui.icons", "src": "./assets/ui/icons_sheet.png", "metadata": "./assets/ui/icons_sheet.json", "license": "project-generated" }
+    { "id": "ui.icons", "src": "./assets/ui/icons_sheet.png", "metadata": "./assets/ui/icons_sheet.json", "license": "project-generated" },
+    { "id": "player.topdown_wayfarer", "src": "./assets/characters/topdown_wayfarer.png", "metadata": "./assets/characters/topdown_wayfarer.json", "license": "project-generated" },
+    { "id": "animal.topdown_wildlife", "src": "./assets/animals/topdown_wildlife.png", "metadata": "./assets/animals/topdown_wildlife.json", "license": "project-generated" },
+    { "id": "building.topdown_village", "src": "./assets/buildings/topdown_village_buildings.png", "metadata": "./assets/buildings/topdown_village_buildings.json", "license": "project-generated" }
   ]
 }

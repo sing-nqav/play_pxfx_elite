@@ -133,8 +133,9 @@ player.update(0.1, analogInput, 1920);
 assert.ok(player.x > 140 && player.y < 185, 'player movement consumes joystick vectors');
 
 const markup = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-assert.match(markup, /data-joystick/);
-assert.match(markup, /data-control="skill"/);
-assert.match(markup, /data-control="dodge"/);
-assert.match(markup, /data-control="interact"/);
-console.log('PASS analog joystick, dead zone, multitouch, pointer cancellation, action buttons and player movement');
+assert.match(markup, /data-move="up"/);
+assert.match(markup, /data-move="left"/);
+assert.match(markup, /data-move="down"/);
+assert.match(markup, /data-move="right"/);
+assert.match(markup, /id="touch-interact"/);
+console.log('PASS legacy touch input and active top-down directional/action controls');

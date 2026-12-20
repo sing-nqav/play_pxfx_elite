@@ -1,0 +1,212 @@
+{
+  "frameWidth": 24,
+  "frameHeight": 24,
+  "frameCount": 32,
+  "columns": 4,
+  "rows": 8,
+  "rowOrder": [
+    {
+      "species": "hare",
+      "direction": "down",
+      "row": 0
+    },
+    {
+      "species": "hare",
+      "direction": "left",
+      "row": 1
+    },
+    {
+      "species": "hare",
+      "direction": "right",
+      "row": 2
+    },
+    {
+      "species": "hare",
+      "direction": "up",
+      "row": 3
+    },
+    {
+      "species": "deer",
+      "direction": "down",
+      "row": 4
+    },
+    {
+      "species": "deer",
+      "direction": "left",
+      "row": 5
+    },
+    {
+      "species": "deer",
+      "direction": "right",
+      "row": 6
+    },
+    {
+      "species": "deer",
+      "direction": "up",
+      "row": 7
+    }
+  ],
+  "directions": {
+    "down": "front",
+    "left": "left profile",
+    "right": "right profile",
+    "up": "back"
+  },
+  "species": [
+    "hare",
+    "deer"
+  ],
+  "animations": {
+    "idle_hare_down": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_hare_down": {
+      "frames": [
+        2,
+        3
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_hare_left": {
+      "frames": [
+        4,
+        5
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_hare_left": {
+      "frames": [
+        6,
+        7
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_hare_right": {
+      "frames": [
+        8,
+        9
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_hare_right": {
+      "frames": [
+        10,
+        11
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_hare_up": {
+      "frames": [
+        12,
+        13
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_hare_up": {
+      "frames": [
+        14,
+        15
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_deer_down": {
+      "frames": [
+        16,
+        17
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_deer_down": {
+      "frames": [
+        18,
+        19
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_deer_left": {
+      "frames": [
+        20,
+        21
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_deer_left": {
+      "frames": [
+        22,
+        23
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_deer_right": {
+      "frames": [
+        24,
+        25
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_deer_right": {
+      "frames": [
+        26,
+        27
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle_deer_up": {
+      "frames": [
+        28,
+        29
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk_deer_up": {
+      "frames": [
+        30,
+        31
+      ],
+      "fps": 7,
+      "loop": true
+    }
+  },
+  "anchor": {
+    "x": 0.5,
+    "y": 0.92
+  },
+  "palette": [
+    "#111827",
+    "#263445",
+    "#3e5962",
+    "#63827a",
+    "#a9b58a",
+    "#e5d7a8",
+    "#f4f0d8",
+    "#552e3a",
+    "#a94c4c",
+    "#ed8750",
+    "#f6c45b",
+    "#327da0",
+    "#58bdba",
+    "#7182b7",
+    "#ad8fd1",
+    "#eff7f0"
+  ],
+  "license": "project-generated"
+}

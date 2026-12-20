@@ -1,0 +1,138 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "frameCount": 40,
+  "columns": 10,
+  "rows": 4,
+  "directions": {
+    "down": {
+      "row": 0,
+      "facing": "front"
+    },
+    "left": {
+      "row": 1,
+      "facing": "left profile"
+    },
+    "right": {
+      "row": 2,
+      "facing": "right profile"
+    },
+    "up": {
+      "row": 3,
+      "facing": "back"
+    }
+  },
+  "animations": {
+    "idle_down": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_down": {
+      "frames": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "idle_left": {
+      "frames": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_left": {
+      "frames": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "idle_right": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_right": {
+      "frames": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "idle_up": {
+      "frames": [
+        30,
+        31,
+        32,
+        33
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk_up": {
+      "frames": [
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "fps": 8,
+      "loop": true
+    }
+  },
+  "anchor": {
+    "x": 0.5,
+    "y": 0.88
+  },
+  "palette": [
+    "#111827",
+    "#263445",
+    "#3e5962",
+    "#63827a",
+    "#a9b58a",
+    "#e5d7a8",
+    "#f4f0d8",
+    "#552e3a",
+    "#a94c4c",
+    "#ed8750",
+    "#f6c45b",
+    "#327da0",
+    "#58bdba",
+    "#7182b7",
+    "#ad8fd1",
+    "#eff7f0"
+  ],
+  "license": "project-generated"
+}

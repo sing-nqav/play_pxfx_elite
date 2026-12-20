@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "projection": "top-down",
+  "assets": [
+    {
+      "id": "player.topdownWayfarer",
+      "src": "./assets/characters/topdown_wayfarer.png",
+      "metadata": "./assets/characters/topdown_wayfarer.json",
+      "kind": "character",
+      "license": "project-generated"
+    },
+    {
+      "id": "animal.wildlife",
+      "src": "./assets/animals/topdown_wildlife.png",
+      "metadata": "./assets/animals/topdown_wildlife.json",
+      "kind": "animal",
+      "license": "project-generated"
+    },
+    {
+      "id": "building.village",
+      "src": "./assets/buildings/topdown_village_buildings.png",
+      "metadata": "./assets/buildings/topdown_village_buildings.json",
+      "kind": "building",
+      "license": "project-generated"
+    },
+    {
+      "id": "npc.elder_sol",
+      "src": "./assets/npcs/npc_elder_sol.png",
+      "metadata": "./assets/npcs/npc_elder_sol.json",
+      "kind": "npc",
+      "license": "project-generated"
+    },
+    {
+      "id": "npc.smith_vulcan",
+      "src": "./assets/npcs/npc_smith_vulcan.png",
+      "metadata": "./assets/npcs/npc_smith_vulcan.json",
+      "kind": "npc",
+      "license": "project-generated"
+    },
+    {
+      "id": "npc.fisher_kai",
+      "src": "./assets/npcs/npc_fisher_kai.png",
+      "metadata": "./assets/npcs/npc_fisher_kai.json",
+      "kind": "npc",
+      "license": "project-generated"
+    },
+    {
+      "id": "npc.arena_lyra",
+      "src": "./assets/npcs/npc_arena_lyra.png",
+      "metadata": "./assets/npcs/npc_arena_lyra.json",
+      "kind": "npc",
+      "license": "project-generated"
+    },
+    {
+      "id": "tileset.wood",
+      "src": "./assets/tilesets/tileset_wood.png",
+      "metadata": "./assets/tilesets/tileset_wood.json",
+      "kind": "tileset",
+      "license": "project-generated"
+    },
+    {
+      "id": "tileset.water",
+      "src": "./assets/tilesets/tileset_water.png",
+      "metadata": "./assets/tilesets/tileset_water.json",
+      "kind": "tileset",
+      "license": "project-generated"
+    },
+    {
+      "id": "tileset.metal",
+      "src": "./assets/tilesets/tileset_metal.png",
+      "metadata": "./assets/tilesets/tileset_metal.json",
+      "kind": "tileset",
+      "license": "project-generated"
+    },
+    {
+      "id": "tileset.fire",
+      "src": "./assets/tilesets/tileset_fire.png",
+      "metadata": "./assets/tilesets/tileset_fire.json",
+      "kind": "tileset",
+      "license": "project-generated"
+    },
+    {
+      "id": "props.resources",
+      "src": "./assets/props/resources_sheet.png",
+      "metadata": "./assets/props/resources_sheet.json",
+      "kind": "prop-sheet",
+      "license": "project-generated"
+    },
+    {
+      "id": "props.gates",
+      "src": "./assets/props/gates_sheet.png",
+      "metadata": "./assets/props/gates_sheet.json",
+      "kind": "prop-sheet",
+      "license": "project-generated"
+    }
+  ],
+  "animationMap": {
+    "player": {
+      "directionRows": {
+        "down": 0,
+        "left": 1,
+        "right": 2,
+        "up": 3
+      },
+      "idle": "idle_{direction}",
+      "walk": "walk_{direction}"
+    },
+    "npc": {
+      "idle": "idle",
+      "note": "Provided NPC sheets contain four idle frames, not directional walk cycles."
+    },
+    "animals": {
+      "species": ["hare", "deer"],
+      "idle": "idle_{species}_{direction}",
+      "walk": "walk_{species}_{direction}",
+      "directionRows": {
+        "hare": { "down": 0, "left": 1, "right": 2, "up": 3 },
+        "deer": { "down": 4, "left": 5, "right": 6, "up": 7 }
+      }
+    },
+    "tiles": {
+      "ground": [0, 1],
+      "wall": [2, 3],
+      "detail": [4, 5],
+      "feature": [6, 7]
+    },
+    "resources": {
+      "tree": "tree_intact",
+      "ore": "ore_intact",
+      "elemental-rock": "elemental_rock_intact"
+    },
+    "buildings": {
+      "cottage": "cottage",
+      "smithy": "smithy_workshop",
+      "inn": "shrine_inn"
+    }
+  }
+}

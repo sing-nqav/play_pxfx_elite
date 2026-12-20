@@ -1,68 +1,50 @@
-# PIXEL_OPEN_WORLD - Task Report
+# Task Report: Top-Down Open World Rebuild
 
-## CompletedTasks
-- Integrated the uploaded 2.5D browser game source into the repository.
-- Preserved and reused existing source, assets, PixelFX, save system, combat, world, NPC, quest, crafting, fishing, dungeon and PvP systems.
-- Added four playable character classes: Knight, Ranged, Tank and Assassin.
-- Added independent class stats, equipment and progression profiles.
-- Added class-specific movement, basic attack ranges, dodge costs/durations/cooldowns and damage mitigation.
-- Added diamond-grid isometric terrain projection, depth sorting and diamond command rendering.
-- Added the landscape dodge action and touch control mapping.
-- Updated class selection, HUD and save validation.
-- Backed up the uploaded source archive as `SOURCE_ARCHIVE_BACKUP.zip`.
-- Repaired the quest smoke fixture so deterministic quest-chain tests pass.
+## Completed Tasks
 
-## ModifiedFiles
-- `index.html`
-- `styles/main.css`
-- `styles/menu.css`
-- `src/config/CombatProfiles.js`
-- `src/core/Camera.js`
-- `src/core/IsoDepthEngine.js`
-- `src/core/InputManager.js`
-- `src/data/CharacterCatalog.js`
-- `src/data/SaveSystem.js`
-- `src/entities/Player25D.js`
-- `src/graphics/vulkan/CommandBuffer.js`
-- `src/graphics/vulkan/RenderGraph.js`
-- `src/graphics/vulkan/ShaderLibrary.js`
-- `src/main.js`
-- `src/scenes/GameScene.js`
-- `src/systems/CombatSystem.js`
-- `src/ui/HUD.js`
-- `src/ui/StartScreen.js`
-- `tests/smoke.mjs`
-- `tests/save-offline-smoke.mjs`
-- `tests/touch-controls-smoke.mjs`
-- `TASK_REPORT.md`
+- Replaced the active side-scrolling entry point with a modular top-down Canvas 2D game.
+- Added eight-direction movement, camera follow, collision, depth sorting, responsive HUD, keyboard and touch controls.
+- Added seven connected explorable regions: forest, village, grassland, lake/river, mountains, caves, and dungeon.
+- Integrated local NPCs, wildlife, gathering, interaction prompts, region transitions, and offline exploration saves.
+- Reused existing project tilesets, props, NPC art, gates, and other assets; generated only the missing directional player, wildlife, and village-building sheets.
+- Added strict active-asset loading and an open-world asset manifest with animation metadata.
+- Updated the project README and documented controls, architecture, and hosting.
 
-## CreatedAssets
-- No replacement asset art was required.
-- Reused the existing traveler and wayfarer sprite sheets for all four classes.
-- Source assets remain in `assets/`, including characters, NPCs, enemies, tilesets, props and effects.
+## Modified Files
 
-## IntegratedSystems
-- 2.5D perspective and diamond-grid terrain
-- Depth-sorted rendering
-- Character and class progression
-- Primary elemental selection
-- Active combat, skill and dodge systems
-- PixelFX integration
-- Touch joystick and action controls
-- NPC, quests, gathering, crafting, fishing, dungeon and PvP
-- Local save, import/export and offline operation
+- `index.html`, `styles/openworld.css`
+- `src/openworld/**`
+- `assets/openworld_manifest.json`, `ASSET_MANIFEST.json`
+- `tests/openworld-smoke.mjs`, `tests/touch-controls-smoke.mjs`
+- `tools/validate-openworld-assets.mjs`
+- `package.json`, `README.md`, `ASSET_LICENSES.md`
 
-## TestResults
-- `npm run check`: PASS
-- `node tools/validate-assets.mjs`: PASS, 26 assets validated
-- JavaScript syntax check across all `src/*.js` modules: PASS
-- Browser HTTP load: PASS
-- Fresh browser reload: no console errors
-- Browser 844x390 landscape smoke: character selection and game start tested
-- Browser movement and dodge key smoke: tested
+## Created Assets
 
-## RemainingIssues
-- Physical Android device, battery and low-end GPU behavior remain unverified.
-- Full original 2D project source was not supplied; this upgrade is built on the supplied 2.5D playable skeleton.
-- Network multiplayer remains a disconnected local stub.
-- WebGPU is not implemented; WebGL2 with Canvas2D fallback remains the rendering target.
+- `assets/characters/topdown_wayfarer.png` and metadata
+- `assets/animals/topdown_wildlife.png` and metadata
+- `assets/buildings/topdown_village_buildings.png` and metadata
+- Deterministic asset generators in `tools/generate_topdown_*.py`
+
+## Integrated Systems
+
+- Modular game bootstrap, input, camera, rendering, physics/collision, world/region management, player, NPCs, animals, interaction, UI, and local saves.
+- The supplied source-reference ZIP was inspected; it contains source and documentation but no image assets or atlas metadata. Existing repository assets were reused where suitable.
+
+## Test Results
+
+- `npm run check` passed, including legacy checks, open-world smoke tests, and manifest validation.
+- `node tools/validate-assets.mjs` passed.
+- `node tools/validate-openworld-assets.mjs` passed.
+- JavaScript syntax checks and `git diff --check` passed.
+- Browser smoke check loaded the game without console errors; keyboard movement updated player coordinates. The game ran at 60 FPS at an 844×390 landscape viewport.
+
+## Remaining Issues
+
+- No dedicated Android device or physical touch-screen validation was available.
+- This is a playable foundation with procedurally generated regions; authored narrative, progression, class/element/skill systems, and bespoke dungeon content remain future work.
+
+## Next Tasks
+
+- Test on a physical Android device and tune touch controls/performance as needed.
+- Expand the world with authored encounters and progression after validating the current playable region system.

@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const manifestPath = resolve('assets/openworld_manifest.json');
+const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+assert.equal(manifest.projection, 'top-down');
+assert.ok(Array.isArray(manifest.assets) && manifest.assets.length > 0);
+
+const ids = new Set();
+const metadataById = new Map();
+for (const entry of manifest.assets) {
+  assert.ok(entry.id && !ids.has(entry.id), `Asset ID must be unique: ${entry.id}`);
+  ids.add(entry.id);
+  assert.ok(entry.src.startsWith('./assets/'), `${entry.id} must use a local asset path.`);
+  assert.ok(entry.metadata.startsWith('./assets/'), `${entry.id} must use local metadata.`);
+  const [png, metadataText] = await Promise.all([
+    readFile(resolve(entry.src)),
+    readFile(resolve(entry.metadata), 'utf8')
+  ]);
+  assert.deepEqual(png.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), `${entry.id} must be a PNG.`);
+  assert.ok(png.length >= 24, `${entry.id} PNG has an IHDR.`);
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  const metadata = JSON.parse(metadataText);
+  metadataById.set(entry.id, metadata);
+  assert.ok(metadata.frameWidth > 0 && metadata.frameHeight > 0, `${entry.id} needs frame dimensions.`);
+  assert.ok(width >= metadata.frameWidth && height >= metadata.frameHeight, `${entry.id} frame fits image bounds.`);
+  if (metadata.columns !== undefined || metadata.rows !== undefined) {
+    assert.ok(Number.isInteger(metadata.columns) && metadata.columns > 0, `${entry.id} needs a positive column count.`);
+    assert.ok(Number.isInteger(metadata.rows) && metadata.rows > 0, `${entry.id} needs a positive row count.`);
+    assert.ok(width >= metadata.columns * metadata.frameWidth, `${entry.id} columns exceed image width.`);
+    assert.ok(height >= metadata.rows * metadata.frameHeight, `${entry.id} rows exceed image height.`);
+    assert.ok(metadata.columns * metadata.rows >= metadata.frameCount, `${entry.id} frame count exceeds its grid.`);
+  }
+  if (metadata.frameCount !== undefined) {
+    assert.ok(
+      width * height >= metadata.frameCount * metadata.frameWidth * metadata.frameHeight,
+      `${entry.id} declares frames beyond image dimensions.`
+    );
+    for (const [animationName, animation] of Object.entries(metadata.animations ?? {})) {
+      for (const frame of animation.frames ?? []) {
+        assert.ok(Number.isInteger(frame) && frame >= 0 && frame < metadata.frameCount,
+          `${entry.id}.${animationName} references invalid frame ${frame}.`);
+      }
+    }
+  }
+}
+
+for (const direction of ['down', 'left', 'right', 'up']) {
+  assert.ok(Number.isInteger(manifest.animationMap.player.directionRows[direction]),
+    `Player animation mapping is missing ${direction}.`);
+  const animations = metadataById.get('player.topdownWayfarer')?.animations ?? {};
+  assert.ok(animations[`idle_${direction}`]?.frames?.length, `Player idle animation is missing ${direction}.`);
+  assert.ok(animations[`walk_${direction}`]?.frames?.length, `Player walk animation is missing ${direction}.`);
+}
+
+for (const species of manifest.animationMap.animals.species) {
+  for (const direction of ['down', 'left', 'right', 'up']) {
+    const animations = metadataById.get('animal.wildlife')?.animations ?? {};
+    assert.ok(animations[`idle_${species}_${direction}`]?.frames?.length,
+      `${species} idle animation is missing ${direction}.`);
+    assert.ok(animations[`walk_${species}_${direction}`]?.frames?.length,
+      `${species} walk animation is missing ${direction}.`);
+  }
+}
+
+console.log(`[validate-openworld-assets] Validated ${manifest.assets.length} open-world assets and animation references.`);
